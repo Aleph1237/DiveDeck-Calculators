@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiveDeck — Scuba Calculators</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 48px 20px 40px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+  }
+
+  header .logo {
+    font-size: 2.6rem;
+    margin-bottom: 8px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 8px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  main {
+    width: 100%;
+    max-width: 960px;
+    padding: 32px 16px 48px;
+    flex: 1;
+  }
+
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .section-header h2 {
+    font-size: 1.25rem;
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .section-count {
+    font-size: 0.72rem;
+    background: #e4eef5;
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .section-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .calc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .calc-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0,119,182,0.12);
+    border-color: var(--accent2);
+  }
+
+  .calc-card .icon {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+
+  .calc-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .calc-card p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .calc-card .cta {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .calc-card.soon {
+    opacity: 0.55;
+    pointer-events: none;
+    border-style: dashed;
+  }
+
+  .calc-card.soon .cta { color: var(--muted); }
+
+  .badge-new {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #e6faf4;
+    color: #059669;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-fun {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #fef7e6;
+    color: #b45309;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .weird-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    color: #92400e;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  footer {
+    width: 100%;
+    background: #eef3f7;
+    border-top: 1px solid var(--border);
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🤿</div>
+  <h1>DiveDeck Calculators</h1>
+  <p>Your toolbox for the water — from serious dive planning to gloriously unnecessary "what if" scenarios.</p>
+</header>
+
+<main>
+
+  <!-- PLANNING CALCULATORS -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🗺️ Dive Planning Tools</h2>
+      <span class="section-count">1 live · more coming</span>
+    </div>
+    <p class="section-desc">The serious stuff: gas management, air time estimates, and bottom-time planning for your next dive.</p>
+    <div class="card-grid">
+
+      <a class="calc-card" href="Planning_Calculators/Scuba_Tank_Air_Time_Calc.html">
+        <span class="badge-new">Live</span>
+        <div class="icon">⏱️</div>
+        <h3>Tank Air Time Calculator</h3>
+        <p>Estimate how long your tank lasts at various depths based on tank size, pressure, usable gas reserve, and your SAC rate. Includes a depth comparison table and gas depletion timeline.</p>
+        <span class="cta">Open calculator →</span>
+      </a>
+
+      <div class="calc-card soon">
+        <div class="icon">🚫</div>
+        <h3>NDL Calculator</h3>
+        <p>No Decompression Limit tables — how long you can stay at a given depth before decompression becomes mandatory.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">🔵</div>
+        <h3>Nitrox Gas Mix Planner</h3>
+        <p>Find the best oxygen percentage for your planned depth, with MOD (Maximum Operating Depth) checks.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">🔁</div>
+        <h3>Repeat Group Calculator</h3>
+        <p>How your previous dive affects the next one — surface interval credits and residual nitrogen time.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SITUATIONAL CALCULATORS -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🧭 Situational Calculators</h2>
+      <span class="section-count">coming soon</span>
+    </div>
+    <p class="section-desc">Practical tools for specific situations: gear choices, conditions, and "what do I actually need for this dive" questions.</p>
+    <div class="card-grid">
+
+      <div class="calc-card soon">
+        <div class="icon">🆘</div>
+        <h3>Air Sharing Calculator</h3>
+        <p>Two divers, one octopus: how long you both last sharing gas at various depths.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">⚖️</div>
+        <h3>Weight Calculator</h3>
+        <p>How much lead you need based on wetsuit thickness, salt vs. fresh water, and tank type.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">🌡️</div>
+        <h3>Thermal Protection Estimator</h3>
+        <p>Recommended wetsuit thickness by water temperature and expected dive duration.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">🔄</div>
+        <h3>Unit Converter (Bar / PSI / CF)</h3>
+        <p>Tank size and pressure conversions between metric and imperial — for when your gauge and tank don't speak the same language.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- THE WEIRD LAB -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🧪 The Weird Lab</h2>
+      <span class="section-count">2 live · more coming</span>
+    </div>
+    <p class="section-desc">Scientifically questionable. Emotionally validating. Built because we could.</p>
+
+    <div class="weird-note">
+      ⚠️ <strong>Entertainment only.</strong> Nothing in this section has any real-world dive planning value. Do not use these to plan an actual dive, a cave exploration, or a kraken negotiation.
+    </div>
+
+    <div class="card-grid">
+
+      <a class="calc-card" href="The_Weird_Lab/scuba_calculator_with_Rin.html">
+        <span class="badge-fun">Fun</span>
+        <div class="icon">🫧</div>
+        <h3>Bubble Simulator + Animated Diver</h3>
+        <p>The full air time calculator with a live regulator bubble simulation — Boyle's Law physics, ambient fish, swaying seaweed, and an animated diver. Zero practical value, maximum vibes.</p>
+        <span class="cta">Open simulator →</span>
+      </a>
+
+      <a class="calc-card" href="The_Weird_Lab/scuba_calculator_with_diver.html">
+        <span class="badge-fun">Fun</span>
+        <div class="icon">🐠</div>
+        <h3>Bubble Simulator (Classic)</h3>
+        <p>The original bubble physics simulator edition — same calculations, animated underwater scene, adjustable depth and SAC sliders.</p>
+        <span class="cta">Open simulator →</span>
+      </a>
+
+      <div class="calc-card soon">
+        <div class="icon">🐙</div>
+        <h3>Kraken Encounter Survival Calculator</h3>
+        <p>Probability of being grabbed based on depth, time of day, and how many times you've admitted belief in sea monsters.</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+      <div class="calc-card soon">
+        <div class="icon">📷</div>
+        <h3>"Will My GoPro Survive?" Checker</h3>
+        <p>Input camera model, planned depth, and whether you actually tightened the battery door. (It's always the battery door.)</p>
+        <span class="cta">Coming soon</span>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>
+    <strong>Disclaimer:</strong> All calculators on this site provide rough estimates for educational and entertainment purposes only.
+    Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving.<br><br>
+    DiveDeck Calculators · Built with 🤿 and questionable judgment (in the Weird Lab, at least)
+  </p>
+</footer>
+
+</body>
+</html>
