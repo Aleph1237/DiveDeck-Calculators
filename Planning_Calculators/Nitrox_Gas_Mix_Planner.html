@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nitrox Gas Mix Planner</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+    --success: #06d6a0;
+    --warn: #fca311;
+    --danger: #ef476f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fafcfe;
+    color: var(--text);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    background: #fafcfe;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .results-panel {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .results-panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: #f8fbfd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e4edf4;
+  }
+
+  .summary-card .big {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .summary-card .lbl {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #f8fbfd;
+  }
+
+  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbfd; }
+
+  .time-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .badge-green { background: #e6faf4; color: #059669; }
+  .badge-yellow { background: #fef7e6; color: #b45309; }
+  .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .footer {
+    margin-top: 28px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nitrox Gas Mix Planner</h1>
+  <p>Find the best oxygen percentage for your planned depth, with MOD &amp; EAD checks</p>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: Dive Parameters -->
+  <div class="panel">
+    <h2>Dive Parameters</h2>
+
+    <label>Depth Unit</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')">Meters (m)</button>
+      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')">Feet (ft)</button>
+    </div>
+
+    <label>Planned Depth</label>
+    <input type="number" id="depthInput" placeholder="Enter planned depth" min="0" step="1" value="30">
+    <p class="hint">Typical recreational nitrox depths: 20–40m (65–130ft)</p>
+
+    <label>Oxygen Percentage (FO2)</label>
+    <select id="fo2Select" onchange="onFo2Change()">
+      <option value="">— Select Common Mix —</option>
+      <option value="21">Air (21% O₂)</option>
+      <option value="28">EAN28 (28% O₂)</option>
+      <option value="30">EAN30 (30% O₂)</option>
+      <option value="32" selected>EAN32 (32% O₂)</option>
+      <option value="36">EAN36 (36% O₂)</option>
+      <option value="40">EAN40 (40% O₂)</option>
+    </select>
+    <input type="number" id="fo2Manual" placeholder="Or custom FO2 %" min="21" max="100" step="1" oninput="clearFo2Select()">
+
+    <label>Oxygen Exposure Limit (PO2)</label>
+    <select id="po2Select" onchange="onPo2Change()">
+      <option value="1.4" selected>1.4 ATA (Standard working limit)</option>
+      <option value="1.6">1.6 ATA (Deco limit, training only)</option>
+    </select>
+    <p class="hint">Most recreational dives use 1.4 ATA as the maximum operating PO2</p>
+  </div>
+
+  <!-- RIGHT PANEL: Info -->
+  <div class="panel">
+    <h2>About Nitrox Planning</h2>
+    <p style="font-size:0.85rem; color:var(--text); line-height:1.6; margin-bottom:16px;">
+      <strong>Nitrox</strong> (Enriched Air) contains more oxygen than air, which reduces nitrogen absorption and extends no-decompression limits at shallower depths.
+    </p>
+    <p style="font-size:0.85rem; color:var(--text); line-height:1.6; margin-bottom:16px;">
+      <strong>MOD (Maximum Operating Depth)</strong> is the deepest you can go before exceeding your chosen PO2 limit. Going deeper risks oxygen toxicity seizures.
+    </p>
+    <p style="font-size:0.85rem; color:var(--text); line-height:1.6;">
+      <strong>EAD (Equivalent Air Depth)</strong> tells you what depth on air would have the same nitrogen partial pressure as your nitrox mix at the planned depth.
+    </p>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel">
+    <h2>Results</h2>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="big" id="sumMOD">—</div><div class="lbl">Maximum Operating Depth</div></div>
+      <div class="summary-card"><div class="big" id="sumEAD">—</div><div class="lbl">Equivalent Air Depth</div></div>
+      <div class="summary-card"><div class="big" id="sumPO2">—</div><div class="lbl">PO2 at Planned Depth</div></div>
+      <div class="summary-card"><div class="big" id="sumNDL">—</div><div class="lbl">Estimated NDL</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Mix (FO2)</th><th>MOD (Working 1.4)</th><th>EAD at Depth</th><th>Status</th></tr></thead>
+      <tbody id="mixTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter depth to see mix recommendations</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<p class="footer">
+  <strong>Disclaimer:</strong> This calculator provides rough estimates for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on this tool for actual nitrox planning.<br><br>
+  <strong>Formulas:</strong><br>
+  MOD = (PO2 / FO2 - 1) × 10 meters<br>
+  EAD = (Depth + 10) × (1 - FO2) / 0.79 - 10<br>
+  PO2 at depth = FO2 × (Depth / 10 + 1)
+</p>
+
+<script>
+// --- State ---
+let depthUnit = 'm';
+
+const M_TO_FT = 3.28084;
+const FT_TO_M = 1 / M_TO_FT;
+
+function setUnit(u) {
+  depthUnit = u;
+  document.getElementById('btnMeters').classList.toggle('active', u === 'm');
+  document.getElementById('btnFeet').classList.toggle('active', u === 'ft');
+  const input = document.getElementById('depthInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    if (u === 'ft') { input.value = Math.round(currentVal * M_TO_FT * 10) / 10; input.step = '5'; }
+    else { input.value = Math.round(currentVal * FT_TO_M * 10) / 10; input.step = '1'; }
+  }
+  calculate();
+}
+
+function onFo2Change() {
+  if (document.getElementById('fo2Select').value) document.getElementById('fo2Manual').value = '';
+  calculate();
+}
+
+function clearFo2Select() {
+  if (document.getElementById('fo2Manual').value) document.getElementById('fo2Select').value = '';
+  calculate();
+}
+
+function onPo2Change() {
+  calculate();
+}
+
+function getDepthMeters() {
+  let d = parseFloat(document.getElementById('depthInput').value);
+  if (isNaN(d) || d < 0) return null;
+  if (depthUnit === 'ft') d = d * FT_TO_M;
+  return d;
+}
+
+function getFO2() {
+  const manual = parseFloat(document.getElementById('fo2Manual').value);
+  if (!isNaN(manual) && manual >= 21 && manual <= 100) return manual / 100;
+  const sel = document.getElementById('fo2Select').value;
+  if (sel) return parseFloat(sel) / 100;
+  return null;
+}
+
+function getPO2Limit() {
+  const sel = document.getElementById('po2Select').value;
+  return parseFloat(sel);
+}
+
+// NOAA Nitrox NDL table (approximate, for reference)
+const NOAA_NDL_NITROX = {
+  28: { 10: 240, 15: 140, 18: 90, 20: 70, 25: 40, 30: 22, 35: 12, 40: 6 },
+  30: { 10: 290, 15: 160, 18: 100, 20: 75, 25: 45, 30: 25, 35: 14, 40: 7 },
+  32: { 10: 330, 15: 180, 18: 110, 20: 85, 25: 50, 30: 28, 35: 16, 40: 8 },
+  36: { 10: 400, 15: 220, 18: 140, 20: 105, 25: 65, 30: 35, 35: 20, 40: 10 },
+  40: { 10: 480, 15: 270, 18: 170, 20: 130, 25: 80, 30: 45, 35: 25, 40: 13 }
+};
+
+function calculateMOD(fo2, po2Limit) {
+  return (po2Limit / fo2 - 1) * 10; // in meters
+}
+
+function calculateEAD(depthM, fo2) {
+  const fN2 = 1 - fo2;
+  return (depthM + 10) * (fN2 / 0.79) - 10;
+}
+
+function calculatePO2AtDepth(depthM, fo2) {
+  return fo2 * (depthM / 10 + 1);
+}
+
+function getNDL(depthM, fo2) {
+  // Round FO2 to nearest common mix for table lookup
+  const fo2Percent = Math.round(fo2 * 100);
+  let closestFO2 = Object.keys(NOAA_NDL_NITROX).map(Number).reduce((prev, curr) => 
+    Math.abs(curr - fo2Percent) < Math.abs(prev - fo2Percent) ? curr : prev
+  );
+  
+  const table = NOAA_NDL_NITROX[closestFO2];
+  const depths = Object.keys(table).map(Number).sort((a, b) => a - b);
+  
+  if (depthM <= depths[0]) return table[depths[0]];
+  if (depthM >= depths[depths.length - 1]) return null;
+  
+  for (let i = 0; i < depths.length - 1; i++) {
+    if (depthM >= depths[i] && depthM <= depths[i + 1]) {
+      const d1 = depths[i], d2 = depths[i + 1];
+      const ndl1 = table[d1], ndl2 = table[d2];
+      const ratio = (depthM - d1) / (d2 - d1);
+      return Math.round(ndl1 + ratio * (ndl2 - ndl1));
+    }
+  }
+  
+  return null;
+}
+
+function formatDepth(meters) {
+  if (depthUnit === 'm') return Math.round(meters) + ' m';
+  return Math.round(meters * M_TO_FT) + ' ft';
+}
+
+function formatTime(minutes) {
+  if (!minutes || minutes <= 0) return '—';
+  if (minutes >= 60) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+  }
+  return minutes + ' min';
+}
+
+function calculate() {
+  const depthM = getDepthMeters();
+  const fo2 = getFO2();
+  const po2Limit = getPO2Limit();
+  
+  if (depthM === null || fo2 === null) {
+    document.getElementById('sumMOD').textContent = '—';
+    document.getElementById('sumEAD').textContent = '—';
+    document.getElementById('sumPO2').textContent = '—';
+    document.getElementById('sumNDL').textContent = '—';
+    document.getElementById('mixTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter depth and FO2 to see recommendations</td></tr>';
+    return;
+  }
+  
+  const mod = calculateMOD(fo2, po2Limit);
+  const ead = calculateEAD(depthM, fo2);
+  const po2AtDepth = calculatePO2AtDepth(depthM, fo2);
+  const ndl = getNDL(depthM, fo2);
+  
+  document.getElementById('sumMOD').textContent = formatDepth(mod);
+  document.getElementById('sumEAD').textContent = formatDepth(ead);
+  document.getElementById('sumPO2').textContent = po2AtDepth.toFixed(2) + ' ATA';
+  document.getElementById('sumNDL').textContent = ndl ? formatTime(ndl) : 'Deco Required';
+  
+  // Color code MOD if depth exceeds it
+  const modCard = document.getElementById('sumMOD');
+  if (depthM > mod) {
+    modCard.style.color = 'var(--danger)';
+  } else {
+    modCard.style.color = 'var(--accent)';
+  }
+  
+  // Build mix recommendation table
+  const commonMixes = [28, 30, 32, 36, 40];
+  let html = '';
+  
+  for (const fo2Percent of commonMixes) {
+    const f = fo2Percent / 100;
+    const mixMOD = calculateMOD(f, po2Limit);
+    const mixEAD = calculateEAD(depthM, f);
+    
+    let badge = '';
+    if (mixMOD >= depthM) {
+      badge = '<span class="badge badge-green">Safe for this depth</span>';
+    } else {
+      badge = '<span class="badge badge-red">Exceeds MOD</span>';
+    }
+    
+    const isCurrentMix = Math.abs(fo2 * 100 - fo2Percent) < 0.5;
+    const rowStyle = isCurrentMix ? ' style="background:#eef6fb;font-weight:600;"' : '';
+    
+    html += '<tr' + rowStyle + '><td>EAN' + fo2Percent + (isCurrentMix ? ' ◀' : '') + '</td><td class="time-cell">' + formatDepth(mixMOD) + '</td><td>' + formatDepth(mixEAD) + '</td><td>' + badge + '</td></tr>';
+  }
+  
+  document.getElementById('mixTableBody').innerHTML = html;
+}
+
+// --- Init ---
+document.getElementById('depthInput').addEventListener('input', calculate);
+
+window.addEventListener('DOMContentLoaded', () => {
+  calculate();
+});
+</script>
+
+</body>
+</html>
