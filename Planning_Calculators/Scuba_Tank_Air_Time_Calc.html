@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scuba Tank Air Time Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --success: #06d6a0;
+    --warn: #fca311;
+    --danger: #ef476f;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fafcfe;
+    color: var(--text);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    background: #fafcfe;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .results-panel {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .results-panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #f8fbfd;
+  }
+
+  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbfd; }
+
+  .time-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .badge-green { background: #e6faf4; color: #059669; }
+  .badge-yellow { background: #fef7e6; color: #b45309; }
+  .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: #f8fbfd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e4edf4;
+  }
+
+  .summary-card .big {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .summary-card .lbl {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .footer {
+    margin-top: 28px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Scuba Tank Air Time Calculator</h1>
+  <p>Estimate bottom time at various depths based on tank size, pressure &amp; air consumption rate</p>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: Tank & Environment -->
+  <div class="panel">
+    <h2>Tank &amp; Environment</h2>
+
+    <label>Tank Size (cubic feet)</label>
+    <select id="tankSelect" onchange="onTankChange()">
+      <option value="">— Select Standard Tank —</option>
+      <option value="50">AL 50 cf (Small / Cobalt)</option>
+      <option value="62">AL 62 cf</option>
+      <option value="70">AL 70 cf</option>
+      <option value="80" selected>AL 80 cf (Standard)</option>
+      <option value="95">HP 95 cf (Steel LP)</option>
+      <option value="100">HP 100 cf / AL 100</option>
+      <option value="120">Steel 120 cf</option>
+    </select>
+    <input type="number" id="tankManual" placeholder="Or enter custom tank size (cf)" min="1" step="1" oninput="clearTankSelect()">
+
+    <div class="row">
+      <div>
+        <label>Tank Pressure</label>
+        <select id="pressureSelect" onchange="onPressureChange()">
+          <option value="">— Select —</option>
+          <option value="3000">3000 PSI / 206 BAR</option>
+          <option value="3176">3176 PSI / 218 BAR</option>
+          <option value="3300">3300 PSI / 227 BAR</option>
+          <option value="3500">3500 PSI / 241 BAR</option>
+        </select>
+        <input type="number" id="pressureManual" placeholder="Custom PSI" min="0" step="10" oninput="clearPressureSelect()">
+      </div>
+      <div>
+        <label>Gas Usable (%)</label>
+        <select id="usableSelect" onchange="onUsableChange()">
+          <option value="100">100% (Full)</option>
+          <option value="85">85%</option>
+          <option value="75" selected>75% (Rule of Thirds)</option>
+          <option value="65">65%</option>
+          <option value="50">50%</option>
+        </select>
+        <input type="number" id="usableManual" placeholder="Custom %" min="1" max="100" step="1" oninput="clearUsableSelect()">
+        <p class="hint">Percentage of tank gas you plan to use</p>
+      </div>
+    </div>
+
+    <label>Depth Unit</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')">Meters (m)</button>
+      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')">Feet (ft)</button>
+    </div>
+
+    <label>Depth</label>
+    <input type="number" id="depthInput" placeholder="Enter depth" min="0" step="1" value="30">
+  </div>
+
+  <!-- RIGHT PANEL: SAC Rate -->
+  <div class="panel">
+    <h2>Air Consumption (SAC Rate)</h2>
+
+    <label>SAC Rate Profile</label>
+    <select id="sacSelect" onchange="onSacChange()">
+      <option value="">— Select Profile —</option>
+      <option value="0.45">Very Relaxed / Small Lungs (0.45 bar/min)</option>
+      <option value="0.50">Relaxed / Beginner Diver (0.50 bar/min)</option>
+<option value="0.60">Calm Recreational Diver (0.60 bar/min)</option>
+      <option value="0.65">Fit / Average Female Diver (0.65 bar/min)</option>
+      <option value="0.75">Average Male Recreational (0.75 bar/min)</option>
+      <option value="0.90">Larger / Heavier Diver (0.90 bar/min)</option>
+      <option value="1.00">Anxious / Cold / Stressed (1.00 bar/min)</option>
+      <option value="1.25">High Exertion / Current / Work (1.25 bar/min)</option>
+      <option value="1.50">Panic / Extreme Exertion (1.50 bar/min)</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Custom SAC (bar/min)</label>
+        <input type="number" id="sacBarInput" placeholder="bar/min" min="0.01" step="0.01" value="0.65" oninput="clearSacSelect()">
+      </div>
+      <div>
+        <label>Custom SAC (PSI/min)</label>
+        <input type="number" id="sacPsiInput" placeholder="PSI/min" min="0.1" step="0.1" value="9.4" oninput="clearSacBar()">
+      </div>
+    </div>
+
+    <p class="hint">
+      SAC = Surface Air Consumption: how fast you breathe at the surface.<br>
+      At depth, consumption increases proportionally with ambient pressure.<br>
+      1 bar ≈ 14.5 PSI &nbsp;·&nbsp; Every 10 m adds ~1 atm of pressure
+    </p>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel">
+    <h2>Results</h2>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="big" id="sumTime">—</div><div class="lbl">Air Time at Depth</div></div>
+      <div class="summary-card"><div class="big" id="sumGasUsed">—</div><div class="lbl">Usable Gas (bar)</div></div>
+      <div class="summary-card"><div class="big" id="sumAmbient">—</div><div class="lbl">Ambient Pressure (atm)</div></div>
+      <div class="summary-card"><div class="big" id="sumDrain">—</div><div class="lbl">Consumption at Depth</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Depth</th><th>Ambient (atm)</th><th>Air Time</th><th>Status</th></tr></thead>
+      <tbody id="depthTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- GAS DEPLETION TIMELINE -->
+  <div class="results-panel">
+    <h2>Gas Depletion Timeline</h2>
+    <p style="font-size:0.78rem;color:var(--muted);margin-bottom:16px;">Shows remaining pressure and elapsed time as gas is consumed at your current depth &amp; SAC rate.</p>
+    <div class="row" style="margin-bottom:16px;">
+      <div>
+        <label>Timeline Interval</label>
+        <select id="timelineMode" onchange="calculateTimeline()">
+          <option value="bar">Every 10 BAR consumed</option>
+          <option value="time">Every 10 MINUTES elapsed</option>
+        </select>
+      </div>
+      <div>
+        <label>Starting Pressure (bar)</label>
+        <input type="number" id="timelineStartBar" placeholder="Auto from inputs above" min="0" step="1">
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Gas Used</th><th>Remaining Pressure</th><th>Elapsed Time</th><th>Status</th></tr></thead>
+      <tbody id="timelineTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<p class="footer">
+  <strong>Disclaimer:</strong> This calculator provides rough estimates only. Always use your dive computer, follow training agency guidelines, and adhere to local regulations. The "Rule of Thirds" recommends reserving at least one-third of your gas for ascent and emergencies.<br><br>
+  <strong>Formula:</strong> Air Time = Usable Gas (bar) ÷ [SAC Rate (bar/min) × Ambient Pressure (atm)]<br>
+  Ambient Pressure = Depth ÷ 10 + 1
+</p>
+
+<script>
+// --- State ---
+let depthUnit = 'm';
+
+const TANK_PRESETS = {
+  '50':  { cf: 50,  psi: 3000 },
+  '62':  { cf: 62,  psi: 3000 },
+  '70':  { cf: 70,  psi: 3000 },
+  '80':  { cf: 80,  psi: 3000 },
+  '95':  { cf: 95,  psi: 3500 },
+  '100': { cf: 100, psi: 3000 },
+  '120': { cf: 120, psi: 3500 },
+};
+
+const PSI_PER_BAR = 14.5038;
+const FT_PER_METER = 3.28084;
+
+function psiToBar(psi) { return psi / PSI_PER_BAR; }
+function barToPsi(bar) { return bar * PSI_PER_BAR; }
+function mToFt(m) { return m * FT_PER_METER; }
+function ftToM(ft) { return ft / FT_PER_METER; }
+
+// --- UI Handlers ---
+function setUnit(u) {
+  depthUnit = u;
+  document.getElementById('btnMeters').classList.toggle('active', u === 'm');
+  document.getElementById('btnFeet').classList.toggle('active', u === 'ft');
+  const input = document.getElementById('depthInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    if (u === 'ft') { input.value = Math.round(mToFt(currentVal) * 10) / 10; input.step = '5'; }
+    else { input.value = Math.round(ftToM(currentVal) * 10) / 10; input.step = '1'; }
+  }
+  calculate();
+}
+
+function onTankChange() {
+  const val = document.getElementById('tankSelect').value;
+  if (val && TANK_PRESETS[val]) {
+    document.getElementById('tankManual').value = '';
+    setPressureFromPsi(TANK_PRESETS[val].psi);
+  }
+  calculate();
+}
+
+function clearTankSelect() {
+  if (document.getElementById('tankManual').value) document.getElementById('tankSelect').value = '';
+  calculate();
+}
+
+function onPressureChange() {
+  if (document.getElementById('pressureSelect').value) document.getElementById('pressureManual').value = '';
+  calculate();
+}
+
+function clearPressureSelect() {
+  if (document.getElementById('pressureManual').value) document.getElementById('pressureSelect').value = '';
+  calculate();
+}
+
+function setPressureFromPsi(psi) {
+  const sel = document.getElementById('pressureSelect');
+  let matched = false;
+  for (let opt of sel.options) {
+    if (opt.value && Math.abs(parseInt(opt.value) - psi) < 5) { sel.value = opt.value; document.getElementById('pressureManual').value = ''; matched = true; break; }
+  }
+  if (!matched) { sel.value = ''; document.getElementById('pressureManual').value = psi; }
+}
+
+function onUsableChange() {
+  if (document.getElementById('usableSelect').value) document.getElementById('usableManual').value = '';
+  calculate();
+}
+
+function clearUsableSelect() {
+  if (document.getElementById('usableManual').value) document.getElementById('usableSelect').value = '';
+  calculate();
+}
+
+function onSacChange() {
+  const val = document.getElementById('sacSelect').value;
+  if (val) {
+    const bar = parseFloat(val);
+    document.getElementById('sacBarInput').value = bar.toFixed(2);
+    document.getElementById('sacPsiInput').value = barToPsi(bar).toFixed(1);
+  }
+  calculate();
+}
+
+function clearSacSelect() {
+  if (document.getElementById('sacBarInput').value) {
+    const bar = parseFloat(document.getElementById('sacBarInput').value);
+    document.getElementById('sacPsiInput').value = barToPsi(bar).toFixed(1);
+    const sel = document.getElementById('sacSelect');
+    let matched = false;
+    for (let opt of sel.options) { if (opt.value && Math.abs(parseFloat(opt.value) - bar) < 0.005) { sel.value = opt.value; matched = true; break; } }
+    if (!matched) sel.value = '';
+  }
+  calculate();
+}
+
+function clearSacBar() {
+  if (document.getElementById('sacPsiInput').value) {
+    const psi = parseFloat(document.getElementById('sacPsiInput').value);
+    document.getElementById('sacBarInput').value = psiToBar(psi).toFixed(2);
+    const sel = document.getElementById('sacSelect');
+    let matched = false;
+    for (let opt of sel.options) { if (opt.value && Math.abs(parseFloat(opt.value) - psiToBar(psi)) < 0.01) { sel.value = opt.value; matched = true; break; } }
+    if (!matched) sel.value = '';
+  }
+  calculate();
+}
+
+// --- Core Getters ---
+function getTankCF() {
+  const manual = parseFloat(document.getElementById('tankManual').value);
+  if (!isNaN(manual) && manual > 0) return manual;
+  const sel = document.getElementById('tankSelect').value;
+  if (sel && TANK_PRESETS[sel]) return TANK_PRESETS[sel].cf;
+  return null;
+}
+
+function getPressurePSI() {
+  const manual = parseFloat(document.getElementById('pressureManual').value);
+  if (!isNaN(manual) && manual > 0) return manual;
+  const sel = document.getElementById('pressureSelect').value;
+  if (sel) return parseFloat(sel);
+  return null;
+}
+
+function getUsablePercent() {
+  const manual = parseFloat(document.getElementById('usableManual').value);
+  if (!isNaN(manual) && manual > 0 && manual <= 100) return manual / 100;
+  const sel = document.getElementById('usableSelect').value;
+  if (sel) return parseFloat(sel) / 100;
+  return 0.75;
+}
+
+function getSACBarPerMin() {
+  const bar = parseFloat(document.getElementById('sacBarInput').value);
+  if (!isNaN(bar) && bar > 0) return bar;
+  const psi = parseFloat(document.getElementById('sacPsiInput').value);
+  if (!isNaN(psi) && psi > 0) return psiToBar(psi);
+  const sel = document.getElementById('sacSelect').value;
+  if (sel) return parseFloat(sel);
+  return null;
+}
+
+function getDepthMeters() {
+  let d = parseFloat(document.getElementById('depthInput').value);
+  if (isNaN(d) || d < 0) return null;
+  if (depthUnit === 'ft') d = ftToM(d);
+  return d;
+}
+
+// --- Main Calculate ---
+function calculate() {
+  const pressurePSI = getPressurePSI();
+  const usablePct = getUsablePercent();
+  const sacBar = getSACBarPerMin();
+  const depthM = getDepthMeters();
+
+  if (!sacBar) {
+    document.getElementById('sumTime').textContent = '—';
+    document.getElementById('sumGasUsed').textContent = '—';
+    document.getElementById('sumAmbient').textContent = '—';
+    document.getElementById('sumDrain').textContent = '—';
+    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr>';
+    return;
+  }
+
+  let startBar = null;
+  if (pressurePSI) startBar = psiToBar(pressurePSI);
+  const ambientAtm = depthM !== null ? (depthM / 10 + 1) : null;
+
+  if (startBar && depthM !== null) {
+    const usableBar = startBar * usablePct;
+    const drainRate = sacBar * ambientAtm;
+    const airTime = usableBar / drainRate;
+    document.getElementById('sumTime').textContent = formatTime(airTime);
+    document.getElementById('sumGasUsed').textContent = usableBar.toFixed(1);
+    document.getElementById('sumAmbient').textContent = ambientAtm.toFixed(1);
+    document.getElementById('sumDrain').textContent = drainRate.toFixed(2) + ' bar/m';
+  } else {
+    document.getElementById('sumTime').textContent = '—';
+    document.getElementById('sumGasUsed').textContent = startBar ? startBar.toFixed(0) : '—';
+    document.getElementById('sumAmbient').textContent = ambientAtm ? ambientAtm.toFixed(1) : '—';
+    document.getElementById('sumDrain').textContent = '—';
+  }
+
+  // Depth table
+  const depths = generateDepthList(depthM);
+  let html = '';
+  for (const d of depths) {
+    const atm = d / 10 + 1;
+    const displayDepth = depthUnit === 'm' ? d.toFixed(0) + ' m' : Math.round(mToFt(d)) + ' ft';
+    if (startBar) {
+      const usableBar = startBar * usablePct;
+      const drainRate = sacBar * atm;
+      const airTime = usableBar / drainRate;
+      let badge = '';
+      if (airTime >= 45) badge = '<span class="badge badge-green">Good</span>';
+      else if (airTime >= 20) badge = '<span class="badge badge-yellow">Moderate</span>';
+      else badge = '<span class="badge badge-red">Short</span>';
+      const isCurrent = depthM !== null && Math.abs(d - depthM) < 0.5;
+      const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
+      html += '<tr' + rowStyle + '><td>' + displayDepth + (isCurrent ? ' ◀' : '') + '</td><td>' + atm.toFixed(1) + '</td><td class="time-cell">' + formatTime(airTime) + '</td><td>' + badge + '</td></tr>';
+    } else {
+      html += '<tr><td>' + displayDepth + '</td><td>' + atm.toFixed(1) + '</td><td class="time-cell" style="color:var(--muted);">Need tank &amp; pressure</td><td></td></tr>';
+    }
+  }
+  document.getElementById('depthTableBody').innerHTML = html || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see table</td></tr>';
+
+  calculateTimeline();
+}
+
+function generateDepthList(currentDepth) {
+  const standardDepthsM = [5, 10, 12, 15, 18, 20, 25, 30, 35, 40];
+  if (currentDepth === null) return standardDepthsM;
+  const depths = new Set(standardDepthsM);
+  const rounded = Math.round(currentDepth);
+  depths.add(rounded);
+  if (![10,12,15,18,20,25,30,35,40].includes(rounded)) {
+    depths.add(Math.max(1, rounded - 5));
+    depths.add(rounded + 5);
+  }
+  return Array.from(depths).sort((a, b) => a - b);
+}
+
+function formatTime(minutes) {
+  if (minutes < 1) return '<1 min';
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + ' min';
+}
+
+// --- Timeline ---
+function calculateTimeline() {
+  const mode = document.getElementById('timelineMode').value;
+  let startBar = parseFloat(document.getElementById('timelineStartBar').value);
+  if (isNaN(startBar) || startBar <= 0) {
+    const psi = getPressurePSI();
+    if (psi) startBar = psiToBar(psi);
+    else { document.getElementById('timelineTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter a starting pressure or set tank &amp; pressure above</td></tr>'; return; }
+  }
+  const sacBar = getSACBarPerMin();
+  const depthM = getDepthMeters();
+  if (!sacBar || depthM === null) { document.getElementById('timelineTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter SAC rate and depth above</td></tr>'; return; }
+
+  const ambientAtm = depthM / 10 + 1;
+  const drainRate = sacBar * ambientAtm;
+  let html = '';
+
+  if (mode === 'bar') {
+    for (let used = 10; used <= startBar; used += 10) {
+      const remaining = startBar - used;
+      const elapsedMin = used / drainRate;
+      let badge = '';
+      if (remaining >= startBar * 0.5) badge = '<span class="badge badge-green">Safe</span>';
+      else if (remaining >= startBar * 0.25) badge = '<span class="badge badge-yellow">Caution</span>';
+      else badge = '<span class="badge badge-red">Reserve</span>';
+      html += '<tr><td>' + used + ' bar</td><td><strong>' + remaining.toFixed(1) + ' bar</strong></td><td class="time-cell">' + formatTime(elapsedMin) + '</td><td>' + badge + '</td></tr>';
+    }
+  } else {
+    const maxTime = startBar / drainRate;
+    for (let min = 10; min <= maxTime + 5; min += 10) {
+      const usedBar = min * drainRate;
+      if (usedBar > startBar) break;
+      const remaining = startBar - usedBar;
+      let badge = '';
+      if (remaining >= startBar * 0.5) badge = '<span class="badge badge-green">Safe</span>';
+      else if (remaining >= startBar * 0.25) badge = '<span class="badge badge-yellow">Caution</span>';
+      else badge = '<span class="badge badge-red">Reserve</span>';
+      html += '<tr><td>' + usedBar.toFixed(1) + ' bar</td><td><strong>' + remaining.toFixed(1) + ' bar</strong></td><td class="time-cell">' + formatTime(min) + '</td><td>' + badge + '</td></tr>';
+    }
+  }
+
+  const totalTime = startBar / drainRate;
+  html += '<tr style="background:#fdf2f4;border-top:2px solid var(--danger);"><td>' + startBar.toFixed(1) + ' bar (all)</td><td><strong style="color:var(--danger);">0 bar</strong></td><td class="time-cell" style="color:var(--danger);font-weight:700;">' + formatTime(totalTime) + '</td><td><span class="badge badge-red">EMPTY</span></td></tr>';
+  document.getElementById('timelineTableBody').innerHTML = html;
+}
+
+// --- Init ---
+document.getElementById('depthInput').addEventListener('input', calculate);
+
+window.addEventListener('DOMContentLoaded', () => {
+  onSacChange();
+  calculate();
+});
+</script>
+
+</body>
+</html>
