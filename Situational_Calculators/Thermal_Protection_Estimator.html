@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermal Protection Estimator — DiveDeck</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+  }
+
+  header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
+  header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+
+  .container { width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fafcfe;
+    color: var(--text);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    background: #fafcfe;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .results-panel {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .results-panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: #f8fbfd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e4edf4;
+  }
+
+  .summary-card .big { font-size: 1.6rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .summary-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 10px 12px; color: var(--accent); border-bottom: 2px solid var(--border); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fbfd; }
+  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbfd; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
+  .badge-green { background: #e6faf4; color: #059669; }
+  .badge-yellow { background: #fef7e6; color: #b45309; }
+  .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .rec-card {
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    border-left: 5px solid var(--accent);
+    background: #f8fbfd;
+  }
+
+  .rec-card h3 { font-size: 0.9rem; color: var(--text); margin-bottom: 6px; }
+  .rec-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f5d98e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: #7a6320;
+    line-height: 1.5;
+  }
+
+  .info-box strong { color: #5c4a10; }
+
+  .footer {
+    margin-top: 28px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌡️ Thermal Protection Estimator</h1>
+  <p>Recommended exposure protection by water temperature, dive duration, and your heat tolerance</p>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: Conditions -->
+  <div class="panel">
+    <h2>Dive Conditions</h2>
+
+    <label>Water Temperature</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnCelsius" onclick="setTempUnit('C')">°C</button>
+      <button class="toggle-btn" id="btnFahrenheit" onclick="setTempUnit('F')">°F</button>
+    </div>
+
+    <input type="number" id="tempInput" placeholder="Water temperature" step="1" value="20">
+
+    <label>Planned Dive Duration</label>
+    <select id="duration" onchange="calculate()">
+      <option value="30">Up to 30 minutes (short dive)</option>
+      <option value="45" selected>30–45 minutes (typical recreational)</option>
+      <option value="60">45–60 minutes (long dive)</option>
+      <option value="90">60–90 minutes (extended / decompression)</option>
+      <option value="120">Over 90 minutes (cave / technical)</option>
+    </select>
+
+    <label>Depth (affects temp &amp; gas density)</label>
+    <select id="depth" onchange="calculate()">
+      <option value="shallow" selected>Shallow (0–18m / 0–60ft)</option>
+      <option value="moderate">Moderate (18–30m / 60–100ft)</option>
+      <option value="deep">Deep (30m+ / 100ft+)</option>
+    </select>
+
+    <label>Water Movement</label>
+    <select id="current" onchange="calculate()">
+      <option value="none" selected>Calm / no current</option>
+      <option value="mild">Mild current (some movement)</option>
+      <option value="strong">Strong current / surge</option>
+    </select>
+  </div>
+
+  <!-- RIGHT PANEL: Diver Profile -->
+  <div class="panel">
+    <h2>Diver Profile</h2>
+
+    <label>Heat Tolerance</label>
+    <select id="tolerance" onchange="calculate()">
+      <option value="cold">Run cold — I get chilly fast</option>
+      <option value="average" selected>Average tolerance</option>
+      <option value="warm">Warm blooded — I run hot</option>
+    </select>
+
+    <label>Body Size</label>
+    <select id="bodySize" onchange="calculate()">
+      <option value="small">Small / low body mass</option>
+      <option value="medium" selected>Medium / average build</option>
+      <option value="large">Large / heavy build</option>
+    </select>
+
+    <label>Experience Level</label>
+    <select id="experience" onchange="calculate()">
+      <option value="new">Newer diver (notice cold quickly)</option>
+      <option value="regular" selected>Regular recreational diver</option>
+      <option value="veteran">Veteran / cold water experienced</option>
+    </select>
+
+    <p class="hint">
+      Water pulls heat from your body ~25× faster than air at the same temperature. Hypothermia impairs judgment and increases air consumption — thermal protection is a safety issue, not just comfort!
+    </p>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel">
+    <h2>Recommended Exposure Protection</h2>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="big" id="sumWetsuit">—</div><div class="lbl">Wetsuit Recommendation</div></div>
+      <div class="summary-card"><div class="big" id="sumUndergarment">—</div><div class="lbl">Undergarment</div></div>
+      <div class="summary-card"><div class="big" id="sumAccessories">—</div><div class="lbl">Accessories</div></div>
+      <div class="summary-card"><div class="big" id="sumRisk">—</div><div class="lbl">Hypothermia Risk</div></div>
+    </div>
+
+    <div id="recommendations"></div>
+
+    <table>
+      <thead><tr><th>Temperature Zone</th><th>Suit</th><th>Extras</th><th>Status</th></tr></thead>
+      <tbody id="zoneTable"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter water temperature above</td></tr></tbody>
+    </table>
+
+    <div class="info-box">
+      <strong>Cold Water Rules of Thumb:</strong> Below 21°C (70°F), consider a shorty or 3mm full suit. Below 15°C (60°F), move to 5mm+ with a hood. Below 10°C (50°F), semi-dry or drysuit with hood, gloves, and vest are essential. Hoods alone can prevent 20–30% of heat loss — the head is a major heat escape route!
+    </div>
+  </div>
+
+</div>
+
+<p class="footer">
+  <strong>Disclaimer:</strong> Recommendations are general guidance only. Individual cold tolerance varies widely, and conditions (current, depth, rain, wind chill on the surface) can change quickly. When in doubt, dress warmer — it's easier to lose a layer than to rewarm.<br><br>
+  DiveDeck Calculators · Built with 🤿
+</p>
+
+<script>
+let tempUnit = 'C';
+
+function setTempUnit(unit) {
+  tempUnit = unit;
+  document.getElementById('btnCelsius').classList.toggle('active', unit === 'C');
+  document.getElementById('btnFahrenheit').classList.toggle('active', unit === 'F');
+
+  const input = document.getElementById('tempInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    if (unit === 'F') {
+      input.value = Math.round(currentVal * 9 / 5 + 32);
+    } else {
+      input.value = Math.round((currentVal - 32) * 5 / 9);
+    }
+  }
+  calculate();
+}
+
+function calculate() {
+  const tempInput = parseFloat(document.getElementById('tempInput').value);
+  if (isNaN(tempInput)) {
+    document.getElementById('sumWetsuit').textContent = '—';
+    document.getElementById('sumUndergarment').textContent = '—';
+    document.getElementById('sumAccessories').textContent = '—';
+    document.getElementById('sumRisk').textContent = '—';
+    document.getElementById('recommendations').innerHTML = '';
+    document.getElementById('zoneTable').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter water temperature above</td></tr>';
+    return;
+  }
+
+  // Normalize to Celsius
+  const tempC = tempUnit === 'F' ? (tempInput - 32) * 5 / 9 : tempInput;
+
+  const duration = parseInt(document.getElementById('duration').value);
+  const depth = document.getElementById('depth').value;
+  const current = document.getElementById('current').value;
+  const tolerance = document.getElementById('tolerance').value;
+  const bodySize = document.getElementById('bodySize').value;
+  const experience = document.getElementById('experience').value;
+
+  // --- Base suit recommendation by temperature (in Celsius) ---
+  let suit, undergarment, accessories, riskLevel, riskBadge;
+
+  if (tempC >= 29) {
+    suit = 'Swimsuit / rash guard';
+    undergarment = 'None needed';
+    accessories = 'Mask, fins — maybe a dive skin for jellyfish/sun protection';
+    riskLevel = 'Minimal';
+    riskBadge = 'green';
+  } else if (tempC >= 26) {
+    suit = 'Shorty or dive skin (1mm)';
+    undergarment = 'Rash guard optional';
+    accessories = 'Standard exposure gear';
+    riskLevel = 'Minimal';
+    riskBadge = 'green';
+  } else if (tempC >= 23) {
+    suit = 'Shorty (1–2mm) or 3mm full';
+    undergarment = 'Rash guard recommended';
+    accessories = 'Standard exposure gear';
+    riskLevel = 'Low';
+    riskBadge = 'green';
+  } else if (tempC >= 20) {
+    suit = '3mm full wetsuit';
+    undergarment = 'Rash guard or thin top';
+    accessories = 'Boots recommended';
+    riskLevel = 'Low';
+    riskBadge = 'green';
+  } else if (tempC >= 16) {
+    suit = '5mm full wetsuit';
+    undergarment = 'Shorty under 5mm or thermal rash guard';
+    accessories = 'Boots recommended, hood optional';
+    riskLevel = 'Moderate';
+    riskBadge = 'yellow';
+  } else if (tempC >= 12) {
+    suit = '5–7mm wetsuit + hood';
+    undergarment = 'Shorty under wetsuit';
+    accessories = 'Hood essential, boots, gloves optional';
+    riskLevel = 'Moderate';
+    riskBadge = 'yellow';
+  } else if (tempC >= 8) {
+    suit = '7mm wetsuit or semi-dry + hood';
+    undergarment = 'Shorty under wetsuit';
+    accessories = 'Hood, boots, 3mm gloves essential';
+    riskLevel = 'High';
+    riskBadge = 'red';
+  } else if (tempC >= 4) {
+    suit = 'Drysuit or 7mm + thick undersuits';
+    undergarment = 'Fleece mid-layer + thermal base layers';
+    accessories = 'Hood, boots, dry gloves, vest essential';
+    riskLevel = 'High';
+    riskBadge = 'red';
+  } else {
+    suit = 'Drysuit (mandatory)';
+    undergarment = 'Heated undersuits for extended dives';
+    accessories = 'Hood, boots, dry gloves, thermal vest — full cold water kit';
+    riskLevel = 'Severe';
+    riskBadge = 'red';
+  }
+
+  // --- Apply adjustments ---
+  let adjustNotes = [];
+
+  // Duration: longer dives need more protection (body cools over time)
+  if (duration >= 90) {
+    adjustNotes.push('Extended duration: consider upgrading one thickness level or adding a vest — you cool continuously over 90+ minutes.');
+  } else if (duration >= 60) {
+    adjustNotes.push('Longer dive: a hood or gloves can make a big difference over an hour underwater.');
+  }
+
+  // Depth: deeper water is typically colder and increases gas/heat dynamics
+  if (depth === 'moderate') {
+    adjustNotes.push('Moderate depth: water temp often drops with depth — dress for the coldest part of the dive, not the surface.');
+  } else if (depth === 'deep') {
+    adjustNotes.push('Deep dive: expect significantly colder temps and consider gas heating in your reg setup to reduce heat loss from breathing cold gas.');
+  }
+
+  // Current: movement increases convective heat loss
+  if (current === 'mild') {
+    adjustNotes.push('Mild current: swimming against it increases heat loss — an extra layer helps.');
+  } else if (current === 'strong') {
+    adjustNotes.push('Strong current: significant convective cooling. Upgrade exposure protection or shorten the dive.');
+  }
+
+  // Tolerance
+  if (tolerance === 'cold') {
+    adjustNotes.push('You run cold: add one layer beyond the recommendation (hood in moderate water, gloves one size thicker).');
+  } else if (tolerance === 'warm') {
+    adjustNotes.push('You run hot: you may be comfortable one level below the recommendation, but don\'t skip hoods in cold water.');
+  }
+
+  // Body size
+  if (bodySize === 'small') {
+    adjustNotes.push('Smaller body mass cools faster per unit of surface area — err on the side of more protection.');
+  } else if (bodySize === 'large') {
+    adjustNotes.push('Larger body mass retains heat better — standard recommendations should suit you well.');
+  }
+
+  // Experience
+  if (experience === 'new') {
+    adjustNotes.push('Newer divers often don\'t notice early cold symptoms — shivering impairs your fine motor skills and air consumption rises.');
+  } else if (experience === 'veteran') {
+    adjustNotes.push('Cold water experience: you know your own limits — trust them, but respect the temperature regardless.');
+  }
+
+  // --- Update summary cards ---
+  document.getElementById('sumWetsuit').textContent = suit;
+  document.getElementById('sumUndergarment').textContent = undergarment;
+  document.getElementById('sumAccessories').textContent = accessories;
+  document.getElementById('sumRisk').textContent = riskLevel + ' Risk';
+
+  // Color the risk card text
+  const riskCard = document.getElementById('sumRisk');
+  riskCard.style.color = riskBadge === 'green' ? '#059669' : riskBadge === 'yellow' ? '#b45309' : '#dc2626';
+
+  // --- Build recommendation cards ---
+  let recHtml = '';
+
+  recHtml += '<div class="rec-card" style="border-left-color:' + (riskBadge === 'green' ? '#059669' : riskBadge === 'yellow' ? '#fca311' : '#ef476f') + '">';
+  recHtml += '<h3>🎯 Primary Recommendation for ' + tempC.toFixed(0) + '°C (' + (tempC * 9 / 5 + 32).toFixed(0) + '°F)</h3>';
+  recHtml += '<p><strong>' + suit + '</strong> · ' + undergarment + ' · ' + accessories + '</p>';
+  recHtml += '</div>';
+
+  if (adjustNotes.length > 0) {
+    recHtml += '<div class="rec-card">';
+    recHtml += '<h3>📋 Conditions &amp; Profile Adjustments</h3>';
+    for (const note of adjustNotes) {
+      recHtml += '<p>• ' + note + '</p>';
+    }
+    recHtml += '</div>';
+  }
+
+  document.getElementById('recommendations').innerHTML = recHtml;
+
+  // --- Zone table ---
+  const zones = [
+    { range: '29°C+ (84°F+)', suit: 'Swimsuit / rash guard', extras: 'Sun &amp; jellyfish protection', min: 29 },
+    { range: '26–29°C (79–84°F)', suit: 'Shorty or dive skin', extras: 'Standard gear', min: 26, max: 29 },
+    { range: '23–26°C (73–79°F)', suit: 'Shorty (1–2mm) or 3mm', extras: 'Rash guard, boots optional', min: 23, max: 26 },
+    { range: '20–23°C (68–73°F)', suit: '3mm full wetsuit', extras: 'Boots recommended', min: 20, max: 23 },
+    { range: '16–20°C (61–68°F)', suit: '5mm full wetsuit', extras: 'Hood optional, boots', min: 16, max: 20 },
+    { range: '12–16°C (54–61°F)', suit: '5–7mm + hood', extras: 'Hood essential, gloves optional', min: 12, max: 16 },
+    { range: '8–12°C (46–54°F)', suit: '7mm or semi-dry + hood', extras: 'Hood, boots, gloves essential', min: 8, max: 12 },
+    { range: '4–8°C (39–46°F)', suit: 'Drysuit recommended', extras: 'Full cold water kit', min: 4, max: 8 },
+    { range: 'Below 4°C (39°F)', suit: 'Drysuit mandatory', extras: 'Full technical cold water rig', min: -100, max: 4 }
+  ];
+
+  let zoneHtml = '';
+  for (const z of zones) {
+    const isCurrent = tempC >= z.min && (z.max === undefined || tempC < z.max);
+    const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
+    const badge = isCurrent ? '<span class="badge badge-green">◀ You are here</span>' : '';
+    zoneHtml += '<tr' + rowStyle + '><td>' + z.range + '</td><td>' + z.suit + '</td><td>' + z.extras + '</td><td>' + badge + '</td></tr>';
+  }
+  document.getElementById('zoneTable').innerHTML = zoneHtml;
+}
+
+// Initialize
+document.getElementById('tempInput').addEventListener('input', calculate);
+
+window.addEventListener('DOMContentLoaded', () => {
+  calculate();
+});
+</script>
+
+</body>
+</html>
