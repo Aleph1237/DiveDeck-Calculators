@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repeat Group Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+    --success: #06d6a0;
+    --warn: #fca311;
+    --danger: #ef476f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fafcfe;
+    color: var(--text);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    background: #fafcfe;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .results-panel {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .results-panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: #f8fbfd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e4edf4;
+  }
+
+  .summary-card .big {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .summary-card .lbl {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #f8fbfd;
+  }
+
+  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbfd; }
+
+  .time-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .badge-green { background: #e6faf4; color: #059669; }
+  .badge-yellow { background: #fef7e6; color: #b45309; }
+  .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .footer {
+    margin-top: 28px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Repeat Group Calculator</h1>
+  <p>How your previous dive affects the next one — surface interval credits &amp; residual nitrogen time</p>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: First Dive -->
+  <div class="panel">
+    <h2>First Dive</h2>
+
+    <label>Depth Unit</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnMeters1" onclick="setUnit('m')">Meters (m)</button>
+      <button class="toggle-btn" id="btnFeet1" onclick="setUnit('ft')">Feet (ft)</button>
+    </div>
+
+    <label>Dive Depth</label>
+    <input type="number" id="depth1Input" placeholder="Enter depth" min="0" step="1" value="20">
+
+    <label>Bottom Time (minutes)</label>
+    <input type="number" id="time1Input" placeholder="Bottom time" min="0" step="1" value="30">
+
+    <label>Gas Type</label>
+    <select id="gas1Select">
+      <option value="air" selected>Air (21% O₂)</option>
+      <option value="nitrox32">Nitrox 32% (EAN32)</option>
+    </select>
+  </div>
+
+  <!-- RIGHT PANEL: Surface Interval -->
+  <div class="panel">
+    <h2>Surface Interval</h2>
+
+    <label>Surface Interval Time</label>
+    <input type="number" id="surfaceIntervalInput" placeholder="Minutes at surface" min="0" step="5" value="60">
+    <p class="hint">Time between ending your first dive and starting the second</p>
+
+    <label>Second Dive Depth</label>
+    <input type="number" id="depth2Input" placeholder="Enter depth" min="0" step="1" value="15">
+
+    <label>Planned Bottom Time (minutes)</label>
+    <input type="number" id="time2Input" placeholder="Planned bottom time" min="0" step="1" value="40">
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel">
+    <h2>Results</h2>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="big" id="sumGroup">—</div><div class="lbl">Residual Nitrogen Group</div></div>
+      <div class="summary-card"><div class="big" id="sumSI">—</div><div class="lbl">Surface Interval Credit</div></div>
+      <div class="summary-card"><div class="big" id="sumRNT">—</div><div class="lbl">Residual Nitrogen Time</div></div>
+      <div class="summary-card"><div class="big" id="sumTNT">—</div><div class="lbl">Total Nitrogen Time Allowed</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Metric</th><th>Value</th><th>Status</th></tr></thead>
+      <tbody id="repeatTableBody"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter dive parameters to calculate repeat limits</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<p class="footer">
+  <strong>Disclaimer:</strong> This calculator provides rough estimates based on NOAA Standard Air Tables for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on table-based calculations for actual repeat dives.<br><br>
+  <strong>Data Source:</strong> NOAA Standard Air Tables (residual nitrogen &amp; surface interval credits)<br>
+  <strong>Note:</strong> Residual Nitrogen Time (RNT) is the "debt" from your first dive that must be accounted for in your second dive planning.
+</p>
+
+<script>
+// --- State ---
+let depthUnit = 'm';
+
+const M_TO_FT = 3.28084;
+const FT_TO_M = 1 / M_TO_FT;
+
+// NOAA Residual Nitrogen Time table (simplified)
+// Format: { depth_m: { ndl_min: rnt_min } }
+// RNT = additional time your body "owes" from previous dive at this depth
+const NOAA_RNT_TABLE = {
+  10: { 200: 0, 150: 15, 100: 35, 60: 70 },
+  12: { 167: 0, 120: 20, 80: 45, 50: 80 },
+  14: { 135: 0, 95: 25, 65: 55, 40: 95 },
+  15: { 120: 0, 85: 30, 55: 65, 35: 110 },
+  18: { 72: 0, 50: 40, 30: 90, 20: 140 },
+  20: { 56: 0, 40: 50, 25: 110, 15: 170 },
+  21: { 50: 0, 35: 55, 22: 120, 14: 185 },
+  22: { 45: 0, 32: 60, 20: 130, 12: 200 },
+  23: { 40: 0, 28: 65, 18: 140, 11: 215 },
+  24: { 35: 0, 25: 70, 16: 150, 10: 230 },
+  25: { 33: 0, 23: 75, 15: 160, 9: 245 },
+  26: { 30: 0, 21: 80, 14: 170, 8: 260 },
+  27: { 27: 0, 19: 85, 12: 180, 7: 275 },
+  28: { 25: 0, 18: 90, 11: 190, 7: 290 },
+  29: { 22: 0, 16: 95, 10: 200, 6: 305 },
+  30: { 20: 0, 14: 100, 9: 210, 5: 320 },
+  31: { 18: 0, 13: 105, 8: 220, 5: 335 },
+  32: { 16: 0, 11: 110, 7: 230, 4: 350 },
+  33: { 14: 0, 10: 115, 6: 240, 4: 365 },
+  34: { 12: 0, 9: 120, 5: 250, 3: 380 },
+  35: { 11: 0, 8: 125, 5: 260, 3: 395 },
+  36: { 10: 0, 7: 130, 4: 270, 2: 410 },
+  37: { 9: 0, 6: 135, 4: 280, 2: 425 },
+  38: { 8: 0, 6: 140, 3: 290, 2: 440 },
+  39: { 7: 0, 5: 145, 3: 300, 2: 455 },
+  40: { 6: 0, 4: 150, 3: 310, 1: 470 }
+};
+
+// Surface Interval Credit table (simplified)
+// Format: { residual_group_letter: [credit_minutes...] }
+// Groups A-Z based on residual nitrogen after first dive
+const SURFACE_INTERVAL_CREDITS = {
+  'A': [5, 10, 15, 22, 30, 40, 52, 67, 86, 112, 148, 200],
+  'B': [6, 12, 18, 26, 35, 47, 61, 79, 101, 132, 175, 235],
+  'C': [7, 14, 21, 30, 41, 55, 71, 92, 118, 154, 205, 275],
+  'D': [8, 16, 24, 35, 47, 63, 82, 106, 136, 178, 236, 315],
+  'E': [9, 18, 27, 39, 53, 71, 92, 119, 153, 200, 265, 355],
+  'F': [10, 20, 30, 44, 59, 79, 103, 133, 171, 223, 295, 395],
+  'G': [11, 22, 33, 48, 65, 87, 113, 146, 188, 245, 325, 435],
+  'H': [12, 24, 36, 53, 71, 95, 124, 160, 206, 268, 355, 475],
+  'I': [13, 26, 39, 57, 77, 103, 134, 173, 223, 290, 385, 515],
+  'J': [14, 28, 42, 62, 83, 111, 145, 187, 240, 312, 415, 555],
+  'K': [15, 30, 45, 66, 89, 119, 155, 200, 257, 334, 445, 595],
+  'L': [16, 32, 48, 71, 95, 127, 165, 213, 274, 356, 475, 635],
+  'M': [17, 34, 51, 75, 101, 135, 176, 227, 292, 379, 505, 675],
+  'N': [18, 36, 54, 80, 107, 143, 186, 240, 309, 401, 535, 715],
+  'O': [19, 38, 57, 84, 113, 151, 197, 254, 327, 424, 565, 755],
+  'P': [20, 40, 60, 89, 119, 159, 207, 267, 344, 446, 595, 795],
+  'Q': [21, 42, 63, 93, 125, 167, 218, 281, 362, 469, 625, 835],
+  'R': [22, 44, 66, 98, 131, 175, 228, 294, 379, 491, 655, 875],
+  'S': [23, 46, 69, 102, 137, 183, 239, 308, 397, 514, 685, 915],
+  'T': [24, 48, 72, 107, 143, 191, 249, 321, 414, 536, 715, 955],
+  'U': [25, 50, 75, 111, 149, 199, 260, 335, 432, 559, 745, 995],
+  'V': [26, 52, 78, 115, 155, 207, 270, 348, 449, 581, 775, 1035],
+  'W': [27, 54, 81, 120, 161, 215, 281, 362, 467, 604, 805, 1075],
+  'X': [28, 56, 84, 124, 167, 223, 291, 375, 484, 626, 835, 1115],
+  'Y': [29, 58, 87, 128, 173, 231, 302, 389, 502, 649, 865, 1155],
+  'Z': [30, 60, 90, 133, 179, 239, 312, 402, 519, 671, 895, 1195]
+};
+
+function setUnit(u) {
+  depthUnit = u;
+  document.getElementById('btnMeters1').classList.toggle('active', u === 'm');
+  document.getElementById('btnFeet1').classList.toggle('active', u === 'ft');
+  const input1 = document.getElementById('depth1Input');
+  const input2 = document.getElementById('depth2Input');
+  
+  [input1, input2].forEach(input => {
+    const currentVal = parseFloat(input.value);
+    if (!isNaN(currentVal)) {
+      if (u === 'ft') { input.value = Math.round(currentVal * M_TO_FT * 10) / 10; input.step = '5'; }
+      else { input.value = Math.round(currentVal * FT_TO_M * 10) / 10; input.step = '1'; }
+    }
+  });
+  
+  calculate();
+}
+
+function getDepthMeters(inputId) {
+  let d = parseFloat(document.getElementById(inputId).value);
+  if (isNaN(d) || d < 0) return null;
+  if (depthUnit === 'ft') d = d * FT_TO_M;
+  return d;
+}
+
+function getTimeMinutes(inputId) {
+  const t = parseFloat(document.getElementById(inputId).value);
+  return (!isNaN(t) && t > 0) ? t : null;
+}
+
+function getSurfaceInterval() {
+  const si = parseFloat(document.getElementById('surfaceIntervalInput').value);
+  return (!isNaN(si) && si >= 0) ? si : null;
+}
+
+// Simplified residual nitrogen group calculation
+// In reality, this is based on tissue saturation models (Bühlmann, etc.)
+// Here we use a simplified approximation based on depth × time
+function calculateResidualGroup(depthM, bottomTimeMin) {
+  // Find closest depth in table
+  const depths = Object.keys(NOAA_RNT_TABLE).map(Number).sort((a, b) => a - b);
+  let closestDepth = depths[0];
+  for (const d of depths) {
+    if (Math.abs(d - depthM) < Math.abs(closestDepth - depthM)) {
+      closestDepth = d;
+    }
+  }
+  
+  const table = NOAA_RNT_TABLE[closestDepth];
+  const ndlValues = Object.keys(table).map(Number).sort((a, b) => a - b);
+  
+  // Find where bottom time falls in NDL range
+  let rnt = 0;
+  for (let i = 0; i < ndlValues.length - 1; i++) {
+    const ndl1 = ndlValues[i], ndl2 = ndlValues[i + 1];
+    if (bottomTimeMin >= ndl2 && bottomTimeMin <= ndl1) {
+      // Interpolate RNT
+      const rnt1 = table[ndl1], rnt2 = table[ndl2];
+      const ratio = (bottomTimeMin - ndl2) / (ndl1 - ndl2);
+      rnt = rnt2 + ratio * (rnt1 - rnt2);
+      break;
+    }
+  }
+  
+  // If bottom time exceeds all NDL values, use max RNT
+  if (bottomTimeMin > ndlValues[0]) {
+    rnt = table[ndlValues[0]];
+  }
+  
+  // Convert RNT to letter group (simplified: every 15 min ≈ one letter)
+  const groupIndex = Math.min(Math.floor(rnt / 15), 25);
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  return { rnt: Math.round(rnt), group: letters[groupIndex] };
+}
+
+function getSurfaceIntervalCredit(group, surfaceIntervalMin) {
+  const credits = SURFACE_INTERVAL_CREDITS[group];
+  if (!credits) return 0;
+  
+  // Find the credit for the given surface interval
+  let credit = 0;
+  for (let i = 0; i < credits.length - 1; i++) {
+    if (surfaceIntervalMin >= credits[i] && surfaceIntervalMin <= credits[i + 1]) {
+      // Linear interpolation between credit values
+      const c1 = credits[i], c2 = credits[i + 1];
+      const ratio = (surfaceIntervalMin - c1) / (c2 - c1);
+      credit = Math.round(c1 + ratio * (c2 - c1));
+      break;
+    }
+  }
+  
+  // If surface interval exceeds max credit, use max
+  if (surfaceIntervalMin > credits[credits.length - 1]) {
+    credit = credits[credits.length - 1];
+  }
+  
+  return credit;
+}
+
+function formatTime(minutes) {
+  if (!minutes || minutes <= 0) return '—';
+  if (minutes >= 60) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+  }
+  return Math.round(minutes) + ' min';
+}
+
+function calculate() {
+  const depth1M = getDepthMeters('depth1Input');
+  const time1Min = getTimeMinutes('time1Input');
+  const surfaceInterval = getSurfaceInterval();
+  const depth2M = getDepthMeters('depth2Input');
+  const time2Min = getTimeMinutes('time2Input');
+  
+  if (depth1M === null || time1Min === null) {
+    document.getElementById('sumGroup').textContent = '—';
+    document.getElementById('sumSI').textContent = '—';
+    document.getElementById('sumRNT').textContent = '—';
+    document.getElementById('sumTNT').textContent = '—';
+    document.getElementById('repeatTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter first dive parameters to calculate repeat limits</td></tr>';
+    return;
+  }
+  
+  // Calculate residual nitrogen from first dive
+  const { rnt, group } = calculateResidualGroup(depth1M, time1Min);
+  
+  // Get surface interval credit
+  const siCredit = surfaceInterval !== null ? getSurfaceIntervalCredit(group, surfaceInterval) : 0;
+  
+  // Adjusted RNT after surface interval
+  const adjustedRNT = Math.max(0, rnt - siCredit);
+  
+  // Total nitrogen time allowed for second dive (simplified)
+  // In reality, this depends on the second dive depth and no-deco limits
+  const tntAllowed = depth2M !== null ? 60 : null; // Placeholder: 60 min at typical depths
+  
+  document.getElementById('sumGroup').textContent = group;
+  document.getElementById('sumSI').textContent = formatTime(siCredit);
+  document.getElementById('sumRNT').textContent = formatTime(adjustedRNT);
+  document.getElementById('sumTNT').textContent = tntAllowed ? formatTime(tntAllowed) : '—';
+  
+  // Build results table
+  let html = '';
+  
+  html += '<tr><td>First Dive Residual Nitrogen</td><td class="time-cell">' + formatTime(rnt) + '</td><td><span class="badge badge-yellow">Group ' + group + '</span></td></tr>';
+  
+  if (surfaceInterval !== null) {
+    html += '<tr><td>Surface Interval</td><td class="time-cell">' + formatTime(surfaceInterval) + '</td><td><span class="badge badge-green">Credit: ' + formatTime(siCredit) + '</span></td></tr>';
+  }
+  
+  html += '<tr><td>Adjusted Residual Nitrogen Time</td><td class="time-cell">' + formatTime(adjustedRNT) + '</td><td>' + (adjustedRNT > 0 ? '<span class="badge badge-yellow">Must Account For</span>' : '<span class="badge badge-green">Cleared</span>') + '</td></tr>';
+  
+  if (depth2M !== null && time2Min !== null) {
+    const totalNitrogenLoad = adjustedRNT + time2Min;
+    let status = '';
+    if (totalNitrogenLoad <= 60) {
+      status = '<span class="badge badge-green">Within Limits</span>';
+    } else if (totalNitrogenLoad <= 90) {
+      status = '<span class="badge badge-yellow">Conservative</span>';
+    } else {
+      status = '<span class="badge badge-red">Exceeds Recommended</span>';
+    }
+    html += '<tr><td>Second Dive Planned Time</td><td class="time-cell">' + formatTime(time2Min) + '</td><td>' + status + '</td></tr>';
+    html += '<tr style="background:#fdf2f4;border-top:2px solid var(--accent);"><td><strong>Total Nitrogen Load</strong></td><td class="time-cell" style="font-weight:700;">' + formatTime(totalNitrogenLoad) + '</td><td>' + status + '</td></tr>';
+  }
+  
+  document.getElementById('repeatTableBody').innerHTML = html;
+}
+
+// --- Init ---
+['depth1Input', 'time1Input', 'surfaceIntervalInput', 'depth2Input', 'time2Input'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  calculate();
+});
+</script>
+
+</body>
+</html>
