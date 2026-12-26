@@ -462,7 +462,7 @@ function calculate() {
   let html = '';
   
   // Base weight row
-  html += '<tr><td>Base Weight (average diver, salt water)</td><td>' + 7.toFixed(1) + '</td><td>' + lbsToKg(7).toFixed(1) + '</td><td>Starting point for typical recreational setup</td></tr>';
+  html += '<tr><td>Base Weight (average diver, salt water)</td><td>' + (7).toFixed(1) + '</td><td>' + lbsToKg(7).toFixed(1) + '</td><td>Starting point for typical recreational setup</td></tr>';
   
   // Water type adjustment
   const waterAdj = baseWeight * (1 - BASE_WEIGHTS.water[waterType]);
