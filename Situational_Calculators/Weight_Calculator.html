@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weight Calculator — DiveDeck</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --accent: #0077b6;
+    --accent2: #00b4d8;
+    --text: #1a1a2e;
+    --muted: #5a6a7a;
+    --border: #d0dbe4;
+    --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    width: 100%;
+    background: var(--header-bg);
+    padding: 28px 20px 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+    position: relative;
+  }
+
+  header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
+  header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+
+  .container { width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fafcfe;
+    color: var(--text);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    background: #fafcfe;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .results-panel {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .results-panel h2 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f6;
+    font-weight: 700;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: #f8fbfd;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #e4edf4;
+  }
+
+  .summary-card .big { font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .summary-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 10px 12px; color: var(--accent); border-bottom: 2px solid var(--border); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fbfd; }
+  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbfd; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
+  .badge-green { background: #e6faf4; color: #059669; }
+  .badge-yellow { background: #fef7e6; color: #b45309; }
+  .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f5d98e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: #7a6320;
+    line-height: 1.5;
+  }
+
+  .info-box strong { color: #5c4a10; }
+
+  .site-footer {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+
+  .site-footer strong { color: var(--text); }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-footer a:hover { text-decoration: underline; }
+
+  .footer-brand {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3px;
+  }
+
+  .home-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    transition: all 0.2s;
+    position: absolute;
+    left: 20px;
+    top: 28px;
+  }
+
+  .home-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  @media (max-width: 700px) {
+    .home-link {
+      position: static;
+      margin-bottom: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="home-link" href="../index.html">← All Calculators</a>
+  <h1>⚖️ Weight Calculator</h1>
+  <p>How much lead you need based on wetsuit thickness, water type, and tank configuration</p>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: Diver Info -->
+  <div class="panel">
+    <h2>Diver &amp; Environment</h2>
+
+    <label>Water Type</label>
+    <select id="waterType" onchange="calculate()">
+      <option value="fresh">Fresh Water (lakes, rivers)</option>
+      <option value="salt" selected>Salt Water (ocean, sea)</option>
+      <option value="alt">Altitude Water (mountain lakes)</option>
+    </select>
+
+    <label>Water Temperature</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnCelsius" onclick="setTempUnit('C')">°C</button>
+      <button class="toggle-btn" id="btnFahrenheit" onclick="setTempUnit('F')">°F</button>
+    </div>
+
+    <input type="number" id="tempInput" placeholder="Water temperature" step="1" value="20">
+
+    <label>Your Body Weight</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnLbs" onclick="setWeightUnit('lb')">lbs</button>
+      <button class="toggle-btn" id="btnKg" onclick="setWeightUnit('kg')">kg</button>
+    </div>
+
+    <input type="number" id="bodyWeightInput" placeholder="Body weight" step="1" value="170">
+
+    <label>Diver Body Composition</label>
+    <select id="bodyType" onchange="calculate()">
+      <option value="low">Low body fat (lean/muscular)</option>
+      <option value="medium" selected>Medium body fat (average)</option>
+      <option value="high">High body fat</option>
+    </select>
+
+    <p class="hint">
+      Your body mass sets the baseline: lead needed scales roughly 3.5–5.5% of body weight depending on composition. Muscle is denser than water (lean divers need more lead); body fat is less dense (higher-fat divers need less).
+    </p>
+
+    <label>Dive Experience</label>
+    <select id="experience" onchange="calculate()">
+      <option value="beginner">Beginner (open water / first ~10 dives)</option>
+      <option value="intermediate" selected>Intermediate (certified, some experience)</option>
+      <option value="advanced">Advanced (confident trim &amp; buoyancy control)</option>
+    </select>
+
+    <p class="hint">
+      Beginners get a small safety margin because buoyancy control is less refined. Advanced divers can run slightly lighter with precise trimming — but always confirm with an in-water buoyancy check.
+    </p>
+  </div>
+
+  <!-- RIGHT PANEL: Gear -->
+  <div class="panel">
+    <h2>Gear Configuration</h2>
+
+    <label>Exposure Suit Type</label>
+    <select id="suitType" onchange="setSuitType()">
+      <option value="wetsuit" selected>Wetsuit</option>
+      <option value="semidry">Semi-dry suit</option>
+      <option value="drysuit">Drysuit</option>
+    </select>
+
+    <div id="wetsuitGroup">
+      <label>Wetsuit Thickness</label>
+      <select id="wetsuit" onchange="calculate()">
+        <option value="0">No wetsuit (swimsuit/rash guard only)</option>
+        <option value="1">1mm wetsuit (shorty or tropical)</option>
+        <option value="2">2mm wetsuit</option>
+        <option value="3" selected>3mm wetsuit (temperate)</option>
+        <option value="5">5mm wetsuit (cool water)</option>
+        <option value="7">7mm wetsuit (cold water)</option>
+      </select>
+    </div>
+
+    <div id="undergarmentGroup" style="display:none;">
+      <label>Undergarment Thickness</label>
+      <select id="undergarment" onchange="calculate()">
+        <option value="none">None / swimsuit (tropical dry suit)</option>
+        <option value="light" selected>Light (short-sleeve top &amp; bottoms)</option>
+        <option value="mid">Medium (long-john fleece or 2mm semi-dry)</option>
+        <option value="heavy">Heavy (thick fleece + vest, polar missions)</option>
+      </select>
+      <p class="hint">
+        With a dry or semi-dry suit, insulation comes from what you wear underneath — the suit itself contributes little buoyancy once vented. Colder water = thicker undergarment.
+      </p>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Tank Type</label>
+        <select id="tankType" onchange="calculate()">
+          <option value="al80" selected>AL 80 (aluminum)</option>
+          <option value="al50">AL 50 (small/cobalt)</option>
+          <option value="steel70">Steel 70</option>
+          <option value="steel80">Steel 80</option>
+          <option value="steel100">Steel 100 / HP100</option>
+          <option value="steel120">Steel 120</option>
+        </select>
+      </div>
+      <div>
+        <label>Tank Fill Level</label>
+        <select id="tankFill" onchange="calculate()">
+          <option value="full" selected>Full (3000 PSI / 207 bar)</option>
+          <option value="threequarter">¾ Full (2250 PSI / 155 bar)</option>
+          <option value="half">½ Full (1500 PSI / 103 bar)</option>
+          <option value="empty">Empty (for buoyancy check)</option>
+        </select>
+      </div>
+    </div>
+
+    <label>BCD Type</label>
+    <select id="bcdType" onchange="calculate()">
+      <option value="jacket" selected>Jacket-style BCD (foam back, large bladder)</option>
+      <option value="integrated">Integrated BCD (low-profile)</option>
+      <option value="wing">Wing / tech BCD (minimal fabric)</option>
+    </select>
+
+    <p class="hint">
+      Your BCD's inherent lift matters at the weighting check. Jacket-style BCDs carry more foam and bladder lift (slightly less lead needed); wings add the least, so ballast sits mostly on your belt or trim pockets.
+    </p>
+
+    <label>Additional Gear</label>
+    <select id="extraGear" onchange="calculate()">
+      <option value="none" selected>Standard (BCD, regs, boots, mask)</option>
+      <option value="heavy">Heavy gear (steel tanks, double tanks, side-mount)</option>
+      <option value="light">Light gear (travel setup, minimal accessories)</option>
+    </select>
+
+    <p class="hint">
+      Most standard recreational setups need 5–10 lbs (2–4.5 kg) in salt water with a 3mm wetsuit and aluminum tank. Steel tanks are heavier when empty but more negative when full.
+    </p>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel">
+    <h2>Recommended Weight</h2>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="big" id="sumWeightLbs">—</div><div class="lbl">Total Lead (lbs)</div></div>
+      <div class="summary-card"><div class="big" id="sumWeightKg">—</div><div class="lbl">Total Lead (kg)</div></div>
+      <div class="summary-card"><div class="big" id="sumBuoyancy">—</div><div class="lbl">Estimated Buoyancy</div></div>
+      <div class="summary-card"><div class="big" id="sumConfidence">—</div><div class="lbl">Confidence Level</div></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Component</th><th>Weight (lbs)</th><th>Weight (kg)</th><th>Notes</th></tr></thead>
+      <tbody id="breakdownTable"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Select options above to calculate</td></tr></tbody>
+    </table>
+
+    <div class="info-box">
+      <strong>Buoyancy Check Tip:</strong> The goal is to be slightly negative at the start of your dive (feet down), then achieve neutral buoyancy as your BCD inflates. In fresh water, you'll need ~10% less weight than salt water. Always do a proper buoyancy check before each dive!
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <p><strong>Disclaimer:</strong> This calculator provides general estimates only. Individual needs vary based on muscle mass, bone density, body fat percentage, and personal preference. Always perform a proper buoyancy check with your actual gear before diving.</p>
+  <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
+</footer>
+
+<script>
+let tempUnit = 'C';
+let weightUnit = 'lb';
+
+// Base lead as a fraction of body weight, by composition
+const BODY_BASE_FACTORS = {
+  low: 0.055,    // Lean/muscular — denser than water, needs more lead
+  medium: 0.045, // Average build
+  high: 0.035    // Higher body fat — naturally buoyant, needs less lead
+};
+
+// Experience adjustment (lbs added/subtracted from total)
+const EXPERIENCE_ADJUST = {
+  beginner: 1,        // Safety margin — beginners often under-weight and get unlucky with BCD/tank lift
+  intermediate: 0,    // Standard recommendation
+  advanced: -0.75     // Precision trim — experienced divers fine-tune their setup
+};
+
+// Dry/semi-dry suit base adjustment: trapped gas management margin
+// A drysuit holds a compressible air layer; a small fixed margin keeps the
+// estimate conservative since venting skill varies widely
+const SUIT_BASE_ADJUST = {
+  wetsuit: 0,
+  semidry: 0,     // negligible gas layer
+  drysuit: 1      // +1 lb margin for trapped-gas management
+};
+
+// Undergarment buoyancy (lbs added) — fleece/thermal layers are mildly buoyant
+const UNDERGARMENT_ADJUST = {
+  none: 0,
+  light: 0.5,
+  mid: 1,
+  heavy: 1.5
+};
+
+// BCD inherent-lift adjustment (lbs subtracted from lead needed)
+// More inherent BCD lift = less ballast required to reach neutral with BCD deflated
+const BCD_ADJUST = {
+  jacket: -0.5,       // Thick foam back panel + large bladder — most inherent lift
+  integrated: -0.25,  // Low-profile foam — moderate inherent lift
+  wing: 0             // Minimal fabric — baseline; ballast lives on belt/trim pockets
+};
+
+// Base weight estimates in pounds (will convert to kg for display)
+const BASE_WEIGHTS = {
+  // Water type modifiers (multiplier on total weight)
+  water: {
+    fresh: 0.9,   // Fresh water is less dense — need ~10% less weight
+    salt: 1.0,    // Salt water baseline
+    alt: 0.85     // High altitude water is colder and less dense
+  },
+  
+  // Wetsuit buoyancy (negative values = wetsuit adds buoyancy, need more weight to compensate)
+  wetsuit: {
+    '0': 0,      // No wetsuit
+    '1': -1,     // 1mm adds ~1 lb buoyancy
+    '2': -2,     // 2mm adds ~2 lbs
+    '3': -3,     // 3mm adds ~3 lbs
+    '5': -5,     // 5mm adds ~5 lbs
+    '7': -7      // 7mm adds ~7 lbs
+  },
+  
+  // Tank weights (empty weight + gas weight when full)
+  tank: {
+    al80:       { empty: 32, full: 38 },   // AL80: ~32 lbs empty, ~38 lbs full (with air)
+    al50:       { empty: 20, full: 24 },   // AL50: ~20 lbs empty, ~24 lbs full
+    steel70:    { empty: 35, full: 39 },   // Steel 70: ~35 lbs empty, ~39 lbs full
+    steel80:    { empty: 37, full: 42 },   // Steel 80: ~37 lbs empty, ~42 lbs full
+    steel100:   { empty: 40, full: 46 },   // Steel 100/HP100: ~40 lbs empty, ~46 lbs full
+    steel120:   { empty: 42, full: 50 }    // Steel 120: ~42 lbs empty, ~50 lbs full
+  },
+  
+  // Body composition adjustment (multiplier on base weight)
+  body: {
+    low: 1.15,     // Lean/muscular divers need ~15% more weight
+    medium: 1.0,   // Average baseline
+    high: 0.85     // Higher body fat provides natural buoyancy — need ~15% less
+  },
+  
+  // Extra gear adjustments (add/subtract from base)
+  extra: {
+    none: 0,       // Standard setup
+    heavy: 3,      // Heavy gear adds ~3 lbs equivalent
+    light: -2      // Light setup saves ~2 lbs
+  }
+};
+
+function setTempUnit(unit) {
+  tempUnit = unit;
+  document.getElementById('btnCelsius').classList.toggle('active', unit === 'C');
+  document.getElementById('btnFahrenheit').classList.toggle('active', unit === 'F');
+  
+  const input = document.getElementById('tempInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    if (unit === 'F') {
+      input.value = Math.round(currentVal * 9/5 + 32);
+    } else {
+      input.value = Math.round((currentVal - 32) * 5/9);
+    }
+  }
+  calculate();
+}
+
+function setWeightUnit(unit) {
+  weightUnit = unit;
+  document.getElementById('btnLbs').classList.toggle('active', unit === 'lb');
+  document.getElementById('btnKg').classList.toggle('active', unit === 'kg');
+  
+  const input = document.getElementById('bodyWeightInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    input.value = unit === 'kg' ? Math.round(kgToLbs(currentVal) * 10) / 10 : Math.round(lbsToKg(currentVal) * 10) / 10;
+  }
+  calculate();
+}
+
+function setSuitType() {
+  const suitType = document.getElementById('suitType').value;
+  document.getElementById('wetsuitGroup').style.display = suitType === 'wetsuit' ? '' : 'none';
+  document.getElementById('undergarmentGroup').style.display = suitType === 'wetsuit' ? 'none' : '';
+  calculate();
+}
+
+function lbsToKg(lbs) { return lbs * 0.453592; }
+function kgToLbs(kg) { return kg / 0.453592; }
+
+function calculate() {
+  const waterType = document.getElementById('waterType').value;
+  const wetsuitThickness = document.getElementById('wetsuit').value;
+  const suitType = document.getElementById('suitType').value;
+  const undergarment = document.getElementById('undergarment').value;
+  const tankType = document.getElementById('tankType').value;
+  const tankFill = document.getElementById('tankFill').value;
+  const bodyType = document.getElementById('bodyType').value;
+  const extraGear = document.getElementById('extraGear').value;
+  const experience = document.getElementById('experience').value;
+  const bcdType = document.getElementById('bcdType').value;
+  const tempC = parseFloat(document.getElementById('tempInput').value);
+  let bodyWeightLbs = parseFloat(document.getElementById('bodyWeightInput').value);
+  if (!isNaN(bodyWeightLbs) && weightUnit === 'kg') {
+    bodyWeightLbs = kgToLbs(bodyWeightLbs); // input is in kg — convert to lbs for the math
+  }
+  
+  if (isNaN(tempC) || isNaN(bodyWeightLbs) || bodyWeightLbs <= 0) {
+    document.getElementById('sumWeightLbs').textContent = '—';
+    document.getElementById('sumWeightKg').textContent = '—';
+    document.getElementById('sumBuoyancy').textContent = '—';
+    document.getElementById('sumConfidence').textContent = '—';
+    document.getElementById('breakdownTable').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter water temperature and body weight above</td></tr>';
+    return;
+  }
+  
+  // Base lead derived from the diver's actual body weight and composition
+  let baseWeight = bodyWeightLbs * BODY_BASE_FACTORS[bodyType];
+  baseWeight = Math.min(Math.max(baseWeight, 2), 25); // sanity clamp: 2–25 lbs of base lead
+  
+  // Apply water type modifier
+  baseWeight *= BASE_WEIGHTS.water[waterType];
+  
+  // Apply exposure suit buoyancy compensation
+  let suitComp, suitCompLabel;
+  if (suitType === 'wetsuit') {
+    suitComp = Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
+    suitCompLabel = 'Wetsuit Buoyancy Compensation (' + wetsuitThickness + 'mm)';
+  } else {
+    suitComp = UNDERGARMENT_ADJUST[undergarment] + SUIT_BASE_ADJUST[suitType];
+    const ugName = undergarment === 'none' ? 'no undergarment' : undergarment === 'light' ? 'light undergarment' : undergarment === 'mid' ? 'medium undergarment' : 'heavy undergarment';
+    suitCompLabel = (suitType === 'drysuit' ? 'Drysuit' : 'Semi-dry') + ' Compensation (' + ugName + (suitType === 'drysuit' ? ' + gas margin' : '') + ')';
+  }
+  baseWeight += suitComp;
+  
+  // Apply extra gear adjustment
+  baseWeight += BASE_WEIGHTS.extra[extraGear];
+  
+  // Apply dive experience adjustment
+  baseWeight += EXPERIENCE_ADJUST[experience];
+  
+  // Apply BCD inherent-lift compensation (negative = less lead needed)
+  baseWeight += BCD_ADJUST[bcdType];
+  
+  // Temperature adjustment (colder water = thicker suit assumed, but we already have explicit thickness)
+  // This is a minor adjustment for very cold or warm water beyond what wetsuit choice implies
+  if (tempC < 10) baseWeight += 1; // Very cold water might need slightly more
+  else if (tempC > 28) baseWeight -= 1; // Tropical water might need slightly less
+  
+  // Tank buoyancy consideration
+  const tankInfo = BASE_WEIGHTS.tank[tankType];
+  let tankWeight = 0;
+  if (tankFill === 'full') {
+    tankWeight = tankInfo.full;
+  } else if (tankFill === 'threequarter') {
+    tankWeight = tankInfo.empty + (tankInfo.full - tankInfo.empty) * 0.75;
+  } else if (tankFill === 'half') {
+    tankWeight = tankInfo.empty + (tankInfo.full - tankInfo.empty) * 0.5;
+  } else { // empty
+    tankWeight = tankInfo.empty;
+  }
+  
+  // The tank weight is carried by the diver, but its buoyancy effect depends on fill level
+  // Full aluminum tanks are slightly negative; full steel tanks are often positive or neutral
+  // We'll account for this in the breakdown
+  
+  const totalWeightLbs = Math.round(baseWeight * 10) / 10;
+  const totalWeightKg = Math.round(lbsToKg(totalWeightLbs) * 10) / 10;
+  
+  // Estimate buoyancy status
+  let buoyancyStatus, confidenceLevel;
+  if (totalWeightLbs >= 5 && totalWeightLbs <= 12) {
+    buoyancyStatus = 'Normal Range';
+    confidenceLevel = 'High';
+  } else if (totalWeightLbs < 5) {
+    buoyancyStatus = 'Light Load';
+    confidenceLevel = 'Medium';
+  } else {
+    buoyancyStatus = 'Heavy Load';
+    confidenceLevel = 'Medium';
+  }
+  
+  // Update summary cards
+  document.getElementById('sumWeightLbs').textContent = totalWeightLbs.toFixed(1);
+  document.getElementById('sumWeightKg').textContent = totalWeightKg.toFixed(1);
+  document.getElementById('sumBuoyancy').textContent = buoyancyStatus;
+  document.getElementById('sumConfidence').textContent = confidenceLevel;
+  
+  // Build breakdown table
+  let html = '';
+  
+  // Base weight row
+  const compLabel = bodyType === 'low' ? 'lean/muscular' : bodyType === 'high' ? 'higher body fat' : 'average build';
+  html += '<tr><td>Base Lead from Body Mass</td><td>' + baseWeight.toFixed(1) + '</td><td>' + lbsToKg(baseWeight).toFixed(1) + '</td><td>' + bodyWeightLbs.toFixed(0) + ' lbs × ' + (BODY_BASE_FACTORS[bodyType] * 100).toFixed(1) + '% (' + compLabel + ' composition)</td></tr>';
+  
+  // Water type adjustment
+  const waterAdj = baseWeight * (1 - BASE_WEIGHTS.water[waterType]);
+  if (Math.abs(waterAdj) > 0.1) {
+    html += '<tr><td>' + waterType.charAt(0).toUpperCase() + waterType.slice(1) + ' Water Adjustment</td><td>' + (waterAdj > 0 ? '+' : '') + waterAdj.toFixed(1) + '</td><td>' + lbsToKg(Math.abs(waterAdj)).toFixed(1) + '</td><td>' + (waterType === 'fresh' ? 'Less dense — need less weight' : waterType === 'alt' ? 'High altitude effects' : 'Standard salt water') + '</td></tr>';
+  }
+  
+  // Exposure suit compensation
+  if (suitComp > 0.01) {
+    const suitNote = suitType === 'wetsuit' ? 'Wetsuit adds buoyancy — need extra weight'
+      : suitType === 'drysuit' ? 'Undergarment lift + drysuit gas management margin'
+      : 'Semi-dry undergarment lift';
+    html += '<tr><td>' + suitCompLabel + '</td><td>+' + suitComp.toFixed(1) + '</td><td>' + lbsToKg(suitComp).toFixed(1) + '</td><td>' + suitNote + '</td></tr>';
+  }
+  
+  // Extra gear
+  const extraAdj = BASE_WEIGHTS.extra[extraGear];
+  if (Math.abs(extraAdj) > 0.1) {
+    html += '<tr><td>Extra Gear Adjustment</td><td>' + (extraAdj > 0 ? '+' : '') + extraAdj.toFixed(1) + '</td><td>' + lbsToKg(Math.abs(extraAdj)).toFixed(1) + '</td><td>' + (extraGear === 'heavy' ? 'Heavier equipment setup' : extraGear === 'light' ? 'Lighter travel setup' : 'Standard gear') + '</td></tr>';
+  }
+  
+  // Experience adjustment
+  const expAdj = EXPERIENCE_ADJUST[experience];
+  if (Math.abs(expAdj) > 0.01) {
+    const expLabel = experience === 'beginner' ? 'Beginner safety margin' : experience === 'advanced' ? 'Advanced precision trim' : 'Standard';
+    html += '<tr><td>Dive Experience Adjustment</td><td>' + (expAdj > 0 ? '+' : '') + expAdj.toFixed(2) + '</td><td>' + lbsToKg(Math.abs(expAdj)).toFixed(1) + '</td><td>' + expLabel + '</td></tr>';
+  }
+  
+  // BCD adjustment
+  const bcdAdj = BCD_ADJUST[bcdType];
+  if (Math.abs(bcdAdj) > 0.01) {
+    const bcdLabel = bcdType === 'jacket' ? 'Jacket BCD inherent lift offsets ballast' : bcdType === 'integrated' ? 'Integrated BCD slight lift offset' : 'Wing BCD — no offset (baseline)';
+    html += '<tr><td>BCD Buoyancy Compensation</td><td>' + (bcdAdj > 0 ? '+' : '') + bcdAdj.toFixed(2) + '</td><td>' + lbsToKg(Math.abs(bcdAdj)).toFixed(1) + '</td><td>' + bcdLabel + '</td></tr>';
+  }
+  
+  // Tank info row
+  html += '<tr><td>Tank Weight (' + tankType.toUpperCase() + ', ' + tankFill + ')</td><td>' + tankWeight.toFixed(1) + '</td><td>' + lbsToKg(tankWeight).toFixed(1) + '</td><td>' + (tankFill === 'full' ? 'Full tank carries extra weight' : tankFill === 'empty' ? 'Empty tank is lighter' : 'Partially filled') + '</td></tr>';
+  
+  // Total row
+  html += '<tr style="background:#eef6fb;font-weight:700;"><td>TOTAL RECOMMENDED WEIGHT</td><td>' + totalWeightLbs.toFixed(1) + ' lbs</td><td>' + totalWeightKg.toFixed(1) + ' kg</td><td>Distribute across weight belt or integrated system</td></tr>';
+  
+  document.getElementById('breakdownTable').innerHTML = html;
+}
+
+// Initialize
+document.getElementById('tempInput').addEventListener('input', calculate);
+document.getElementById('bodyWeightInput').addEventListener('input', calculate);
+
+window.addEventListener('DOMContentLoaded', () => {
+  calculate();
+});
+</script>
+
+</body>
+</html>
