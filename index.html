@@ -140,23 +140,33 @@
     margin-top: 4px;
   }
 
-  footer {
+  .site-footer {
     width: 100%;
     background: #eef3f7;
     border-top: 1px solid var(--border);
     padding: 24px 20px;
     text-align: center;
-  }
-
-  footer p {
     font-size: 0.75rem;
     color: var(--muted);
-    max-width: 640px;
-    margin: 0 auto;
     line-height: 1.6;
   }
 
-  footer strong { color: var(--text); }
+  .site-footer p {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .site-footer strong { color: var(--text); }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-footer a:hover { text-decoration: underline; }
+
+  .footer-brand { margin-top: 10px; font-size: 0.7rem; letter-spacing: 0.3px; }
 </style>
 </head>
 <body>
@@ -256,12 +266,12 @@
 
 </main>
 
-<footer>
+<footer class="site-footer">
   <p>
     <strong>Disclaimer:</strong> All calculators on this site provide rough estimates for educational purposes only.
-    Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving.<br><br>
-    DiveDeck Calculators · Built with 🤿
+    Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving.
   </p>
+  <p class="footer-brand">DiveDeck Calculators · Built with 🤿</p>
 </footer>
 
 </body>
