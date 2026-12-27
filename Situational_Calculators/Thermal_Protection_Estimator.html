@@ -37,10 +37,36 @@
     margin-bottom: 24px;
     border-radius: 0 0 16px 16px;
     box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+    position: relative;
   }
 
   header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
   header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+
+  .home-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    transition: all 0.2s;
+    position: absolute;
+    left: 20px;
+    top: 28px;
+  }
+
+  .home-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  @media (max-width: 700px) {
+    .home-link {
+      position: static;
+      margin-bottom: 16px;
+    }
+  }
 
   .container { width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
@@ -212,6 +238,7 @@
 <body>
 
 <header>
+  <a class="home-link" href="../index.html">← All Calculators</a>
   <h1>🌡️ Thermal Protection Estimator</h1>
   <p>Recommended exposure protection by water temperature, dive duration, and your heat tolerance</p>
 </header>
@@ -456,62 +483,71 @@ function calculate() {
   if (experience === 'new') {
     adjustNotes.push("Newer divers often don't notice early cold symptoms — shivering impairs your fine motor skills and air consumption rises.");
   } else if (experience === 'veteran') {
-    adjustNotes.push('Cold water experience: you know your own limits — trust them, but respect the temperature regardless.');
+    adjustNotes.push('Veteran diver: you know your limits, but cold still affects everyone eventually — respect the water temp.');
   }
 
   // --- Update summary cards ---
   document.getElementById('sumWetsuit').textContent = suit;
   document.getElementById('sumUndergarment').textContent = undergarment;
   document.getElementById('sumAccessories').textContent = accessories;
-  document.getElementById('sumRisk').textContent = riskLevel + ' Risk';
+  document.getElementById('sumRisk').textContent = riskLevel;
 
-  // Color the risk card text
   const riskCard = document.getElementById('sumRisk');
-  riskCard.style.color = riskBadge === 'green' ? '#059669' : riskBadge === 'yellow' ? '#b45309' : '#dc2626';
+  if (riskBadge === 'green') {
+    riskCard.style.color = '#059669';
+  } else if (riskBadge === 'yellow') {
+    riskCard.style.color = '#b45309';
+  } else {
+    riskCard.style.color = '#dc2626';
+  }
 
   // --- Build recommendation cards ---
-  let recHtml = '';
-
-  recHtml += '<div class="rec-card" style="border-left-color:' + (riskBadge === 'green' ? '#059669' : riskBadge === 'yellow' ? '#fca311' : '#ef476f') + '">';
-  recHtml += '<h3>🎯 Primary Recommendation for ' + tempC.toFixed(0) + '°C (' + (tempC * 9 / 5 + 32).toFixed(0) + '°F)</h3>';
-  recHtml += '<p><strong>' + suit + '</strong> · ' + undergarment + ' · ' + accessories + '</p>';
-  recHtml += '</div>';
+  let recHTML = '<div class="rec-card"><h3>🎯 Primary Recommendation</h3><p><strong>' + suit + '</strong><br>' + undergarment + ' · ' + accessories + '</p></div>';
 
   if (adjustNotes.length > 0) {
-    recHtml += '<div class="rec-card">';
-    recHtml += '<h3>📋 Conditions &amp; Profile Adjustments</h3>';
-    for (const note of adjustNotes) {
-      recHtml += '<p>• ' + note + '</p>';
-    }
-    recHtml += '</div>';
+    recHTML += '<div class="rec-card" style="border-left-color:#fca311;"><h3>⚠️ Conditions &amp; Profile Adjustments</h3><ul style="margin:8px 0 0 20px; padding:0;">';
+    adjustNotes.forEach(note => {
+      recHTML += '<li style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">' + note + '</li>';
+    });
+    recHTML += '</ul></div>';
   }
 
-  document.getElementById('recommendations').innerHTML = recHtml;
+  document.getElementById('recommendations').innerHTML = recHTML;
 
-  // --- Zone table ---
+  // --- Build temperature zone table ---
   const zones = [
-    { range: '29°C+ (84°F+)', suit: 'Swimsuit / rash guard', extras: 'Sun &amp; jellyfish protection', min: 29 },
-    { range: '26–29°C (79–84°F)', suit: 'Shorty or dive skin', extras: 'Standard gear', min: 26, max: 29 },
-    { range: '23–26°C (73–79°F)', suit: 'Shorty (1–2mm) or 3mm', extras: 'Rash guard, boots optional', min: 23, max: 26 },
-    { range: '20–23°C (68–73°F)', suit: '3mm full wetsuit', extras: 'Boots recommended', min: 20, max: 23 },
-    { range: '16–20°C (61–68°F)', suit: '5mm full wetsuit', extras: 'Hood optional, boots', min: 16, max: 20 },
-    { range: '12–16°C (54–61°F)', suit: '5–7mm + hood', extras: 'Hood essential, gloves optional', min: 12, max: 16 },
-    { range: '8–12°C (46–54°F)', suit: '7mm or semi-dry + hood', extras: 'Hood, boots, gloves essential', min: 8, max: 12 },
-    { range: '4–8°C (39–46°F)', suit: 'Drysuit recommended', extras: 'Full cold water kit', min: 4, max: 8 },
-    { range: 'Below 4°C (39°F)', suit: 'Drysuit mandatory', extras: 'Full technical cold water rig', min: -100, max: 4 }
+    { min: 29, max: 100, label: 'Tropical (>29°C / 84°F+)', suit: 'Swimsuit / rash guard', extras: 'Dive skin optional', status: 'Minimal' },
+    { min: 26, max: 29, label: 'Warm (26–29°C / 79–84°F)', suit: 'Shorty or dive skin', extras: 'Standard gear', status: 'Minimal' },
+    { min: 23, max: 26, label: 'Mild (23–26°C / 73–79°F)', suit: 'Shorty or 3mm full', extras: 'Rash guard', status: 'Low' },
+    { min: 20, max: 23, label: 'Cool (20–23°C / 68–73°F)', suit: '3mm full wetsuit', extras: 'Boots recommended', status: 'Low' },
+    { min: 16, max: 20, label: 'Chilly (16–20°C / 61–68°F)', suit: '5mm full wetsuit', extras: 'Boots, hood optional', status: 'Moderate' },
+    { min: 12, max: 16, label: 'Cold (12–16°C / 54–61°F)', suit: '5–7mm + hood', extras: 'Hood essential, gloves optional', status: 'Moderate' },
+    { min: 8, max: 12, label: 'Very Cold (8–12°C / 46–54°F)', suit: '7mm or semi-dry', extras: 'Hood, boots, 3mm gloves', status: 'High' },
+    { min: 4, max: 8, label: 'Near Freezing (4–8°C / 39–46°F)', suit: 'Drysuit or 7mm + undersuits', extras: 'Hood, dry gloves, vest', status: 'High' },
+    { min: -100, max: 4, label: 'Freezing (<4°C / <39°F)', suit: 'Drysuit (mandatory)', extras: 'Full cold water kit', status: 'Severe' }
   ];
 
-  let zoneHtml = '';
-  for (const z of zones) {
-    const isCurrent = tempC >= z.min && (z.max === undefined || tempC < z.max);
-    const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
-    const badge = isCurrent ? '<span class="badge badge-green">◀ You are here</span>' : '';
-    zoneHtml += '<tr' + rowStyle + '><td>' + z.range + '</td><td>' + z.suit + '</td><td>' + z.extras + '</td><td>' + badge + '</td></tr>';
-  }
-  document.getElementById('zoneTable').innerHTML = zoneHtml;
+  let tableHTML = '';
+  zones.forEach(zone => {
+    const isCurrentZone = tempC >= zone.min && tempC < zone.max;
+    const rowStyle = isCurrentZone ? ' style="background:#eef6fb;font-weight:600;"' : '';
+    
+    let statusBadge = '';
+    if (zone.status === 'Minimal' || zone.status === 'Low') {
+      statusBadge = '<span class="badge badge-green">' + zone.status + '</span>';
+    } else if (zone.status === 'Moderate') {
+      statusBadge = '<span class="badge badge-yellow">' + zone.status + '</span>';
+    } else {
+      statusBadge = '<span class="badge badge-red">' + zone.status + '</span>';
+    }
+
+    tableHTML += '<tr' + rowStyle + '><td>' + zone.label + '</td><td>' + zone.suit + '</td><td>' + zone.extras + '</td><td>' + statusBadge + '</td></tr>';
+  });
+
+  document.getElementById('zoneTable').innerHTML = tableHTML;
 }
 
-// Initialize
+// --- Init ---
 document.getElementById('tempInput').addEventListener('input', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
