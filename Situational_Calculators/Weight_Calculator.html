@@ -202,7 +202,7 @@
 
 <header>
   <h1>⚖️ Weight Calculator</h1>
-  <p>How much lead you need based on wetsuit thickness, water type, and tank configuration</p>
+  <p>How much lead you need based on your body weight, wetsuit thickness, water type, and tank configuration</p>
 </header>
 
 <div class="container">
@@ -226,6 +226,14 @@
 
     <input type="number" id="tempInput" placeholder="Water temperature" step="1" value="20">
 
+    <label>Your Body Weight</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnLbs" onclick="setWeightUnit('lb')">lbs</button>
+      <button class="toggle-btn" id="btnKg" onclick="setWeightUnit('kg')">kg</button>
+    </div>
+
+    <input type="number" id="bodyWeightInput" placeholder="Body weight" step="1" value="170">
+
     <label>Diver Body Composition</label>
     <select id="bodyType" onchange="calculate()">
       <option value="low">Low body fat (lean/muscular)</option>
@@ -234,7 +242,7 @@
     </select>
 
     <p class="hint">
-      Body composition affects natural buoyancy. Leaner divers typically need more weight; those with more body fat may need less or even none in some conditions.
+      Your body mass sets the baseline: lead needed scales roughly 3.5–5.5% of body weight depending on composition. Muscle is denser than water (lean divers need more lead); body fat is less dense (higher-fat divers need less).
     </p>
   </div>
 
@@ -316,6 +324,14 @@
 
 <script>
 let tempUnit = 'C';
+let weightUnit = 'lb';
+
+// Base lead as a fraction of body weight, by composition
+const BODY_BASE_FACTORS = {
+  low: 0.055,    // Lean/muscular — denser than water, needs more lead
+  medium: 0.045, // Average build
+  high: 0.035    // Higher body fat — naturally buoyant, needs less lead
+};
 
 // Base weight estimates in pounds (will convert to kg for display)
 const BASE_WEIGHTS = {
@@ -346,13 +362,6 @@ const BASE_WEIGHTS = {
     steel120:   { empty: 42, full: 50 }    // Steel 120: ~42 lbs empty, ~50 lbs full
   },
   
-  // Body composition adjustment (multiplier on base weight)
-  body: {
-    low: 1.15,     // Lean/muscular divers need ~15% more weight
-    medium: 1.0,   // Average baseline
-    high: 0.85     // Higher body fat provides natural buoyancy — need ~15% less
-  },
-  
   // Extra gear adjustments (add/subtract from base)
   extra: {
     none: 0,       // Standard setup
@@ -378,6 +387,19 @@ function setTempUnit(unit) {
   calculate();
 }
 
+function setWeightUnit(unit) {
+  weightUnit = unit;
+  document.getElementById('btnLbs').classList.toggle('active', unit === 'lb');
+  document.getElementById('btnKg').classList.toggle('active', unit === 'kg');
+  
+  const input = document.getElementById('bodyWeightInput');
+  const currentVal = parseFloat(input.value);
+  if (!isNaN(currentVal)) {
+    input.value = unit === 'kg' ? Math.round(kgToLbs(currentVal) * 10) / 10 : Math.round(lbsToKg(currentVal) * 10) / 10;
+  }
+  calculate();
+}
+
 function lbsToKg(lbs) { return lbs * 0.453592; }
 function kgToLbs(kg) { return kg / 0.453592; }
 
@@ -389,27 +411,29 @@ function calculate() {
   const bodyType = document.getElementById('bodyType').value;
   const extraGear = document.getElementById('extraGear').value;
   const tempC = parseFloat(document.getElementById('tempInput').value);
+  let bodyWeightLbs = parseFloat(document.getElementById('bodyWeightInput').value);
+  if (!isNaN(bodyWeightLbs) && weightUnit === 'kg') {
+    bodyWeightLbs = kgToLbs(bodyWeightLbs); // input is in kg — convert to lbs for the math
+  }
   
-  if (isNaN(tempC)) {
+  if (isNaN(tempC) || isNaN(bodyWeightLbs) || bodyWeightLbs <= 0) {
     document.getElementById('sumWeightLbs').textContent = '—';
     document.getElementById('sumWeightKg').textContent = '—';
     document.getElementById('sumBuoyancy').textContent = '—';
     document.getElementById('sumConfidence').textContent = '—';
-    document.getElementById('breakdownTable').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter water temperature above</td></tr>';
+    document.getElementById('breakdownTable').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter water temperature and body weight above</td></tr>';
     return;
   }
   
-  // Start with baseline weight for average diver in salt water with standard gear
-  let baseWeight = 7; // lbs — typical starting point for recreational diver
+  // Base lead derived from the diver's actual body weight and composition
+  let baseWeight = bodyWeightLbs * BODY_BASE_FACTORS[bodyType];
+  baseWeight = Math.min(Math.max(baseWeight, 2), 25); // sanity clamp: 2–25 lbs of base lead
   
   // Apply water type modifier
   baseWeight *= BASE_WEIGHTS.water[waterType];
   
   // Apply wetsuit buoyancy compensation
   baseWeight += Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
-  
-  // Apply body composition adjustment
-  baseWeight *= BASE_WEIGHTS.body[bodyType];
   
   // Apply extra gear adjustment
   baseWeight += BASE_WEIGHTS.extra[extraGear];
@@ -462,7 +486,8 @@ function calculate() {
   let html = '';
   
   // Base weight row
-  html += '<tr><td>Base Weight (average diver, salt water)</td><td>' + (7).toFixed(1) + '</td><td>' + lbsToKg(7).toFixed(1) + '</td><td>Starting point for typical recreational setup</td></tr>';
+  const compLabel = bodyType === 'low' ? 'lean/muscular' : bodyType === 'high' ? 'higher body fat' : 'average build';
+  html += '<tr><td>Base Lead from Body Mass</td><td>' + baseWeight.toFixed(1) + '</td><td>' + lbsToKg(baseWeight).toFixed(1) + '</td><td>' + bodyWeightLbs.toFixed(0) + ' lbs × ' + (BODY_BASE_FACTORS[bodyType] * 100).toFixed(1) + '% (' + compLabel + ' composition)</td></tr>';
   
   // Water type adjustment
   const waterAdj = baseWeight * (1 - BASE_WEIGHTS.water[waterType]);
@@ -474,12 +499,6 @@ function calculate() {
   const wetsuitAdj = Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
   if (wetsuitAdj > 0) {
     html += '<tr><td>Wetsuit Buoyancy Compensation (' + wetsuitThickness + 'mm)</td><td>+' + wetsuitAdj.toFixed(1) + '</td><td>' + lbsToKg(wetsuitAdj).toFixed(1) + '</td><td>Wetsuit adds buoyancy — need extra weight</td></tr>';
-  }
-  
-  // Body composition adjustment
-  const bodyAdj = baseWeight * (BASE_WEIGHTS.body[bodyType] - 1);
-  if (Math.abs(bodyAdj) > 0.1) {
-    html += '<tr><td>Body Composition Adjustment</td><td>' + (bodyAdj > 0 ? '+' : '') + bodyAdj.toFixed(1) + '</td><td>' + lbsToKg(Math.abs(bodyAdj)).toFixed(1) + '</td><td>' + (bodyType === 'low' ? 'Leaner = more weight needed' : bodyType === 'high' ? 'More body fat = natural buoyancy' : 'Average build') + '</td></tr>';
   }
   
   // Extra gear
@@ -499,6 +518,7 @@ function calculate() {
 
 // Initialize
 document.getElementById('tempInput').addEventListener('input', calculate);
+document.getElementById('bodyWeightInput').addEventListener('input', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
   calculate();
