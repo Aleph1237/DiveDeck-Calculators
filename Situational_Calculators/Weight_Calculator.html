@@ -244,6 +244,17 @@
     <p class="hint">
       Your body mass sets the baseline: lead needed scales roughly 3.5–5.5% of body weight depending on composition. Muscle is denser than water (lean divers need more lead); body fat is less dense (higher-fat divers need less).
     </p>
+
+    <label>Dive Experience</label>
+    <select id="experience" onchange="calculate()">
+      <option value="beginner">Beginner (open water / first ~10 dives)</option>
+      <option value="intermediate" selected>Intermediate (certified, some experience)</option>
+      <option value="advanced">Advanced (confident trim &amp; buoyancy control)</option>
+    </select>
+
+    <p class="hint">
+      Beginners get a small safety margin because buoyancy control is less refined. Advanced divers can run slightly lighter with precise trimming — but always confirm with an in-water buoyancy check.
+    </p>
   </div>
 
   <!-- RIGHT PANEL: Gear -->
@@ -333,6 +344,13 @@ const BODY_BASE_FACTORS = {
   high: 0.035    // Higher body fat — naturally buoyant, needs less lead
 };
 
+// Experience adjustment (lbs added/subtracted from total)
+const EXPERIENCE_ADJUST = {
+  beginner: 1,        // Safety margin — beginners often under-weight and get unlucky with BCD/tank lift
+  intermediate: 0,    // Standard recommendation
+  advanced: -0.75     // Precision trim — experienced divers fine-tune their setup
+};
+
 // Base weight estimates in pounds (will convert to kg for display)
 const BASE_WEIGHTS = {
   // Water type modifiers (multiplier on total weight)
@@ -410,6 +428,7 @@ function calculate() {
   const tankFill = document.getElementById('tankFill').value;
   const bodyType = document.getElementById('bodyType').value;
   const extraGear = document.getElementById('extraGear').value;
+  const experience = document.getElementById('experience').value;
   const tempC = parseFloat(document.getElementById('tempInput').value);
   let bodyWeightLbs = parseFloat(document.getElementById('bodyWeightInput').value);
   if (!isNaN(bodyWeightLbs) && weightUnit === 'kg') {
@@ -437,6 +456,9 @@ function calculate() {
   
   // Apply extra gear adjustment
   baseWeight += BASE_WEIGHTS.extra[extraGear];
+  
+  // Apply dive experience adjustment
+  baseWeight += EXPERIENCE_ADJUST[experience];
   
   // Temperature adjustment (colder water = thicker suit assumed, but we already have explicit thickness)
   // This is a minor adjustment for very cold or warm water beyond what wetsuit choice implies
@@ -505,6 +527,13 @@ function calculate() {
   const extraAdj = BASE_WEIGHTS.extra[extraGear];
   if (Math.abs(extraAdj) > 0.1) {
     html += '<tr><td>Extra Gear Adjustment</td><td>' + (extraAdj > 0 ? '+' : '') + extraAdj.toFixed(1) + '</td><td>' + lbsToKg(Math.abs(extraAdj)).toFixed(1) + '</td><td>' + (extraGear === 'heavy' ? 'Heavier equipment setup' : extraGear === 'light' ? 'Lighter travel setup' : 'Standard gear') + '</td></tr>';
+  }
+  
+  // Experience adjustment
+  const expAdj = EXPERIENCE_ADJUST[experience];
+  if (Math.abs(expAdj) > 0.01) {
+    const expLabel = experience === 'beginner' ? 'Beginner safety margin' : experience === 'advanced' ? 'Advanced precision trim' : 'Standard';
+    html += '<tr><td>Dive Experience Adjustment</td><td>' + (expAdj > 0 ? '+' : '') + expAdj.toFixed(2) + '</td><td>' + lbsToKg(Math.abs(expAdj)).toFixed(1) + '</td><td>' + expLabel + '</td></tr>';
   }
   
   // Tank info row
