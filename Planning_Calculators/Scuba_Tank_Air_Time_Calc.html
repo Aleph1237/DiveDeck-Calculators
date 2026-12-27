@@ -45,6 +45,21 @@
   header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
   header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
 
+  .home-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+
+  .home-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
   .container {
     width: 100%;
     max-width: 960px;
@@ -237,6 +252,7 @@
 <body>
 
 <header>
+  <a class="home-link" href="../index.html">← All Calculators</a>
   <h1>Scuba Tank Air Time Calculator</h1>
   <p>Estimate bottom time at various depths based on tank size, pressure &amp; air consumption rate</p>
 </header>
@@ -495,6 +511,7 @@ function clearSacBar() {
 function getTankCF() {
   const manual = parseFloat(document.getElementById('tankManual').value);
   if (!isNaN(manual) && manual > 0) return manual;
+
   const sel = document.getElementById('tankSelect').value;
   if (sel && TANK_PRESETS[sel]) return TANK_PRESETS[sel].cf;
   return null;
@@ -503,163 +520,176 @@ function getTankCF() {
 function getPressurePSI() {
   const manual = parseFloat(document.getElementById('pressureManual').value);
   if (!isNaN(manual) && manual > 0) return manual;
+
   const sel = document.getElementById('pressureSelect').value;
-  if (sel) return parseFloat(sel);
+  if (sel) return parseInt(sel);
   return null;
 }
 
-function getUsablePct() {
+function getUsablePercent() {
   const manual = parseFloat(document.getElementById('usableManual').value);
-  if (!isNaN(manual) && manual > 0 && manual <= 100) return manual;
+  if (!isNaN(manual) && manual > 0 && manual <= 100) return manual / 100;
+
   const sel = document.getElementById('usableSelect').value;
-  if (sel) return parseFloat(sel);
-  return null;
+  if (sel) return parseInt(sel) / 100;
+  return 0.75;
 }
 
-function getSACBarPerMin() {
+function getSACBar() {
   const bar = parseFloat(document.getElementById('sacBarInput').value);
   if (!isNaN(bar) && bar > 0) return bar;
   return null;
 }
 
-function getDepthMeters() {
-  const val = parseFloat(document.getElementById('depthInput').value);
-  if (isNaN(val) || val < 0) return null;
-  return depthUnit === 'ft' ? ftToM(val) : val;
+function getDepthM() {
+  let depth = parseFloat(document.getElementById('depthInput').value);
+  if (isNaN(depth) || depth < 0) return null;
+  if (depthUnit === 'ft') depth = ftToM(depth);
+  return depth;
 }
 
-// --- Main Calculation ---
+// --- Calculations ---
 function calculate() {
   const tankCF = getTankCF();
   const pressurePSI = getPressurePSI();
-  const usablePct = getUsablePct();
-  const sacBar = getSACBarPerMin();
-  const depthM = getDepthMeters();
+  const usablePercent = getUsablePercent();
+  const sacBar = getSACBar();
+  const depthM = getDepthM();
 
-  const startBar = pressurePSI ? psiToBar(pressurePSI) : null;
-  const usableBar = (startBar !== null && usablePct !== null) ? startBar * usablePct / 100 : null;
-  const ambientAtm = depthM !== null ? depthM / 10 + 1 : null;
-  const drainRate = (sacBar !== null && ambientAtm !== null) ? sacBar * ambientAtm : null;
-  const airTime = (usableBar !== null && drainRate !== null) ? usableBar / drainRate : null;
-
-  // Summary cards
-  document.getElementById('sumTime').textContent = airTime !== null ? formatTime(airTime) : '—';
-  document.getElementById('sumGasUsed').textContent = usableBar !== null ? usableBar.toFixed(1) : '—';
-  document.getElementById('sumAmbient').textContent = ambientAtm !== null ? ambientAtm.toFixed(1) : '—';
-  document.getElementById('sumDrain').textContent = drainRate !== null ? drainRate.toFixed(2) + ' bar/min' : '—';
-
-  // Depth comparison table
-  const depths = generateDepthList(depthM);
-  let html = '';
-  for (const d of depths) {
-    const displayDepth = depthUnit === 'ft' ? Math.round(mToFt(d)) + ' ft' : d + ' m';
-    const atm = d / 10 + 1;
-    if (usableBar !== null && sacBar !== null) {
-      const rate = sacBar * atm;
-      const t = usableBar / rate;
-      let badge = '';
-      if (t >= 45) badge = '<span class="badge badge-green">Good</span>';
-      else if (t >= 20) badge = '<span class="badge badge-yellow">Moderate</span>';
-      else badge = '<span class="badge badge-red">Short</span>';
-      const isCurrent = depthM !== null && Math.abs(d - depthM) < 0.5;
-      const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
-      html += '<tr' + rowStyle + '><td>' + displayDepth + (isCurrent ? ' ◀' : '') + '</td><td>' + atm.toFixed(1) + '</td><td class="time-cell">' + formatTime(t) + '</td><td>' + badge + '</td></tr>';
-    } else {
-      html += '<tr><td>' + displayDepth + '</td><td>' + atm.toFixed(1) + '</td><td class="time-cell" style="color:var(--muted);">Need tank &amp; pressure</td><td></td></tr>';
-    }
+  if (!tankCF || !pressurePSI || !sacBar || depthM === null) {
+    document.getElementById('sumTime').textContent = '—';
+    document.getElementById('sumGasUsed').textContent = '—';
+    document.getElementById('sumAmbient').textContent = '—';
+    document.getElementById('sumDrain').textContent = '—';
+    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank, pressure, depth &amp; SAC values above</td></tr>';
+    return;
   }
-  document.getElementById('depthTableBody').innerHTML = html || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see table</td></tr>';
 
+  const pressureBar = psiToBar(pressurePSI);
+  const usableGasBar = pressureBar * usablePercent;
+  const ambientAtm = (depthM / 10) + 1;
+  const drainRate = sacBar * ambientAtm;
+  const airTime = usableGasBar / drainRate;
+
+  // Update summary cards
+  document.getElementById('sumTime').textContent = formatTime(airTime);
+  document.getElementById('sumGasUsed').textContent = usableGasBar.toFixed(1);
+  document.getElementById('sumAmbient').textContent = ambientAtm.toFixed(2);
+  document.getElementById('sumDrain').textContent = drainRate.toFixed(2) + ' bar/min';
+
+  // Build depth table
+  const depths = [0, 5, 10, 15, 20, 25, 30, 35, 40];
+  let tableHTML = '';
+
+  for (let d of depths) {
+    const ambient = (d / 10) + 1;
+    const drain = sacBar * ambient;
+    const time = usableGasBar / drain;
+    
+    let statusClass = 'badge-green';
+    let statusText = 'Good';
+    if (time < 20) { statusClass = 'badge-red'; statusText = 'Short'; }
+    else if (time < 40) { statusClass = 'badge-yellow'; statusText = 'Moderate'; }
+
+    const displayDepth = depthUnit === 'ft' ? Math.round(mToFt(d)) + ' ft' : d + ' m';
+
+    tableHTML += `<tr>
+      <td>${displayDepth}</td>
+      <td>${ambient.toFixed(2)}</td>
+      <td class="time-cell">${formatTime(time)}</td>
+      <td><span class="badge ${statusClass}">${statusText}</span></td>
+    </tr>`;
+  }
+
+  document.getElementById('depthTableBody').innerHTML = tableHTML;
+
+  // Update timeline
   calculateTimeline();
 }
 
-function generateDepthList(currentDepth) {
-  const standardDepthsM = [5, 10, 12, 15, 18, 20, 25, 30, 35, 40];
-  if (currentDepth === null) return standardDepthsM;
-  const depths = new Set(standardDepthsM);
-  const rounded = Math.round(currentDepth);
-  depths.add(rounded);
-  if (![10,12,15,18,20,25,30,35,40].includes(rounded)) {
-    depths.add(Math.max(1, rounded - 5));
-    depths.add(rounded + 5);
+function calculateTimeline() {
+  const tankCF = getTankCF();
+  const pressurePSI = getPressurePSI();
+  const sacBar = getSACBar();
+  const depthM = getDepthM();
+
+  if (!tankCF || !pressurePSI || !sacBar || depthM === null) {
+    document.getElementById('timelineTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr>';
+    return;
   }
-  return Array.from(depths).sort((a, b) => a - b);
+
+  const pressureBar = psiToBar(pressurePSI);
+  const ambientAtm = (depthM / 10) + 1;
+  const drainRate = sacBar * ambientAtm;
+  
+  // Get starting pressure from timeline input or use calculated
+  let startBar = parseFloat(document.getElementById('timelineStartBar').value);
+  if (isNaN(startBar) || startBar <= 0) startBar = pressureBar;
+
+  const mode = document.getElementById('timelineMode').value;
+  let tableHTML = '';
+  
+  // CF per bar conversion factor
+  const cfPerBar = tankCF / 3000; // Assuming 3000 PSI is standard fill
+
+  if (mode === 'bar') {
+    // Every 10 BAR consumed
+    for (let used = 0; used <= startBar; used += 10) {
+      const remaining = startBar - used;
+      const cfUsed = used * cfPerBar;
+      const elapsed = drainRate > 0 ? used / drainRate : 0;
+      
+      let statusClass = 'badge-green';
+      let statusText = 'OK';
+      if (remaining < startBar * 0.25) { statusClass = 'badge-red'; statusText = 'Reserve'; }
+      else if (remaining < startBar * 0.5) { statusClass = 'badge-yellow'; statusText = 'Halfway'; }
+
+      tableHTML += `<tr>
+        <td>${used.toFixed(0)} bar</td>
+        <td>${cfUsed.toFixed(1)} cf</td>
+        <td>${remaining.toFixed(0)} bar</td>
+        <td class="time-cell">${formatTime(elapsed)}</td>
+        <td><span class="badge ${statusClass}">${statusText}</span></td>
+      </tr>`;
+    }
+  } else {
+    // Every 10 MINUTES elapsed
+    const totalTime = drainRate > 0 ? startBar / drainRate : 0;
+    for (let min = 0; min <= totalTime; min += 10) {
+      const gasUsed = drainRate * min;
+      const remaining = startBar - gasUsed;
+      if (remaining < 0) break;
+      
+      const cfUsed = gasUsed * cfPerBar;
+      
+      let statusClass = 'badge-green';
+      let statusText = 'OK';
+      if (remaining < startBar * 0.25) { statusClass = 'badge-red'; statusText = 'Reserve'; }
+      else if (remaining < startBar * 0.5) { statusClass = 'badge-yellow'; statusText = 'Halfway'; }
+
+      tableHTML += `<tr>
+        <td>${gasUsed.toFixed(0)} bar</td>
+        <td>${cfUsed.toFixed(1)} cf</td>
+        <td>${remaining.toFixed(0)} bar</td>
+        <td class="time-cell">${min} min</td>
+        <td><span class="badge ${statusClass}">${statusText}</span></td>
+      </tr>`;
+    }
+  }
+
+  document.getElementById('timelineTableBody').innerHTML = tableHTML || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No data to display</td></tr>';
 }
 
 function formatTime(minutes) {
-  if (minutes < 1) return '<1 min';
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  if (h > 0) return h + 'h ' + m + 'm';
-  return m + ' min';
+  if (minutes < 1) return Math.round(minutes * 60) + ' sec';
+  if (minutes < 60) return Math.round(minutes) + ' min';
+  const hrs = Math.floor(minutes / 60);
+  const mins = Math.round(minutes % 60);
+  return hrs + 'h ' + mins + 'm';
 }
 
-// --- Timeline ---
-function calculateTimeline() {
-  const mode = document.getElementById('timelineMode').value;
-  let startBar = parseFloat(document.getElementById('timelineStartBar').value);
-  if (isNaN(startBar) || startBar <= 0) {
-    const psi = getPressurePSI();
-    if (psi) startBar = psiToBar(psi);
-    else { document.getElementById('timelineTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter a starting pressure or set tank &amp; pressure above</td></tr>'; return; }
-  }
-  const sacBar = getSACBarPerMin();
-  const depthM = getDepthMeters();
-  if (!sacBar || depthM === null) { document.getElementById('timelineTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter SAC rate and depth above</td></tr>'; return; }
-
-  const ambientAtm = depthM / 10 + 1;
-  const drainRate = sacBar * ambientAtm;
-
-  // CF conversion factor: how many cubic feet each bar of tank pressure represents
-  // CF per bar = tankCF / ratedPSI * psiPerBar
-  const tankCF = getTankCF();
-  let cfPerBar = null;
-  if (tankCF) {
-    const ratedPsi = parseFloat(document.getElementById('pressureManual').value) || parseFloat(document.getElementById('pressureSelect').value);
-    if (ratedPsi && ratedPsi > 0) {
-      cfPerBar = tankCF / ratedPsi * 14.5038;
-    }
-  }
-
-  const cfCell = (usedBar) => cfPerBar ? '<td>' + (usedBar * cfPerBar).toFixed(1) + ' cf</td>' : '<td style="color:var(--muted);">—</td>';
-  let html = '';
-
-  if (mode === 'bar') {
-    for (let used = 10; used <= startBar; used += 10) {
-      const remaining = startBar - used;
-      const elapsedMin = used / drainRate;
-      let badge = '';
-      if (remaining >= startBar * 0.5) badge = '<span class="badge badge-green">Safe</span>';
-      else if (remaining >= startBar * 0.25) badge = '<span class="badge badge-yellow">Caution</span>';
-      else badge = '<span class="badge badge-red">Reserve</span>';
-      html += '<tr><td>' + used + ' bar</td>' + cfCell(used) + '<td><strong>' + remaining.toFixed(1) + ' bar</strong></td><td class="time-cell">' + formatTime(elapsedMin) + '</td><td>' + badge + '</td></tr>';
-    }
-  } else {
-    const maxTime = startBar / drainRate;
-    for (let min = 10; min <= maxTime + 5; min += 10) {
-      const usedBar = min * drainRate;
-      if (usedBar > startBar) break;
-      const remaining = startBar - usedBar;
-      let badge = '';
-      if (remaining >= startBar * 0.5) badge = '<span class="badge badge-green">Safe</span>';
-      else if (remaining >= startBar * 0.25) badge = '<span class="badge badge-yellow">Caution</span>';
-      else badge = '<span class="badge badge-red">Reserve</span>';
-      html += '<tr><td>' + usedBar.toFixed(1) + ' bar</td>' + cfCell(usedBar) + '<td><strong>' + remaining.toFixed(1) + ' bar</strong></td><td class="time-cell">' + formatTime(min) + '</td><td>' + badge + '</td></tr>';
-    }
-  }
-
-  const totalTime = startBar / drainRate;
-  html += '<tr style="background:#fdf2f4;border-top:2px solid var(--danger);"><td>' + startBar.toFixed(1) + ' bar (all)</td>' + cfCell(startBar) + '<td><strong style="color:var(--danger);">0 bar</strong></td><td class="time-cell" style="color:var(--danger);font-weight:700;">' + formatTime(totalTime) + '</td><td><span class="badge badge-red">EMPTY</span></td></tr>';
-  document.getElementById('timelineTableBody').innerHTML = html;
-}
-
-// --- Init ---
-document.getElementById('depthInput').addEventListener('input', calculate);
-
-window.addEventListener('DOMContentLoaded', () => {
-  onSacChange();
-  calculate();
-});
+// Auto-calculate on page load
+window.addEventListener('DOMContentLoaded', calculate);
 </script>
 
 </body>
