@@ -258,16 +258,33 @@
   .badge-yellow { background: #fef7e6; color: #b45309; }
   .badge-red { background: #fde8ec; color: #dc2626; }
 
-  .footer {
+  .site-footer {
     margin-top: 28px;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
     font-size: 0.72rem;
     color: var(--muted);
-    text-align: center;
-    max-width: 640px;
     line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
   }
 
-  .footer strong { color: var(--text); }
+  .site-footer strong { color: var(--text); }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-footer a:hover { text-decoration: underline; }
+
+  .footer-brand {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3px;
+  }
 </style>
 </head>
 <body>
@@ -335,11 +352,11 @@
 
 </div>
 
-<p class="footer">
-  <strong>Disclaimer:</strong> This calculator provides rough estimates based on NOAA Standard Air Tables for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on table-based calculations for actual repeat dives.<br><br>
-  <strong>Data Source:</strong> NOAA Standard Air Tables (residual nitrogen &amp; surface interval credits)<br>
-  <strong>Note:</strong> Residual Nitrogen Time (RNT) is the "debt" from your first dive that must be accounted for in your second dive planning.
-</p>
+<footer class="site-footer">
+  <p><strong>Disclaimer:</strong> This calculator provides rough estimates based on NOAA Standard Air Tables for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on table-based calculations for actual repeat dives.</p>
+  <p class="footer-extra"><strong>Data Source:</strong> NOAA Standard Air Tables (residual nitrogen &amp; surface interval credits)<br><strong>Note:</strong> Residual Nitrogen Time (RNT) is the "debt" from your first dive that must be accounted for in your second dive planning.</p>
+  <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
+</footer>
 
 <script>
 // --- State ---
@@ -522,71 +539,117 @@ function formatTime(minutes) {
 }
 
 function calculate() {
-  const depth1M = getDepthMeters('depth1Input');
-  const time1Min = getTimeMinutes('time1Input');
+  const depth1 = getDepthMeters('depth1Input');
+  const time1 = getTimeMinutes('time1Input');
   const surfaceInterval = getSurfaceInterval();
-  const depth2M = getDepthMeters('depth2Input');
-  const time2Min = getTimeMinutes('time2Input');
+  const depth2 = getDepthMeters('depth2Input');
+  const time2 = getTimeMinutes('time2Input');
   
-  if (depth1M === null || time1Min === null) {
+  if (depth1 === null || time1 === null) {
     document.getElementById('sumGroup').textContent = '—';
     document.getElementById('sumSI').textContent = '—';
     document.getElementById('sumRNT').textContent = '—';
     document.getElementById('sumTNT').textContent = '—';
-    document.getElementById('repeatTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter first dive parameters to calculate repeat limits</td></tr>';
+    document.getElementById('repeatTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter dive parameters to calculate repeat limits</td></tr>';
     return;
   }
   
   // Calculate residual nitrogen from first dive
-  const { rnt, group } = calculateResidualGroup(depth1M, time1Min);
+  const { rnt, group } = calculateResidualGroup(depth1, time1);
   
   // Get surface interval credit
-  const siCredit = surfaceInterval !== null ? getSurfaceIntervalCredit(group, surfaceInterval) : 0;
+  const siCredit = getSurfaceIntervalCredit(group, surfaceInterval || 0);
   
   // Adjusted RNT after surface interval
   const adjustedRNT = Math.max(0, rnt - siCredit);
   
-  // Total nitrogen time allowed for second dive (simplified)
-  // In reality, this depends on the second dive depth and no-deco limits
-  const tntAllowed = depth2M !== null ? 60 : null; // Placeholder: 60 min at typical depths
+  // Calculate total nitrogen time allowed for second dive
+  let tnt = null;
+  if (depth2 !== null) {
+    const depths = Object.keys(NOAA_RNT_TABLE).map(Number).sort((a, b) => a - b);
+    let closestDepth = depths[0];
+    for (const d of depths) {
+      if (Math.abs(d - depth2) < Math.abs(closestDepth - depth2)) {
+        closestDepth = d;
+      }
+    }
+    const table = NOAA_RNT_TABLE[closestDepth];
+    const ndlValues = Object.keys(table).map(Number).sort((a, b) => a - b);
+    
+    // Find the NDL for this depth
+    let ndlAtDepth = null;
+    for (let i = 0; i < depths.length - 1; i++) {
+      if (depth2 >= depths[i] && depth2 <= depths[i + 1]) {
+        const d1 = depths[i], d2 = depths[i + 1];
+        const ndl1 = getNDL(d1, 'air'), ndl2 = getNDL(d2, 'air');
+        const ratio = (depth2 - d1) / (d2 - d1);
+        ndlAtDepth = Math.round(ndl1 + ratio * (ndl2 - ndl1));
+        break;
+      }
+    }
+    
+    if (ndlAtDepth !== null) {
+      tnt = Math.max(0, ndlAtDepth - adjustedRNT);
+    }
+  }
   
+  // Update summary cards
   document.getElementById('sumGroup').textContent = group;
   document.getElementById('sumSI').textContent = formatTime(siCredit);
   document.getElementById('sumRNT').textContent = formatTime(adjustedRNT);
-  document.getElementById('sumTNT').textContent = tntAllowed ? formatTime(tntAllowed) : '—';
+  document.getElementById('sumTNT').textContent = tnt !== null ? formatTime(tnt) : '—';
   
   // Build results table
-  let html = '';
-  
-  html += '<tr><td>First Dive Residual Nitrogen</td><td class="time-cell">' + formatTime(rnt) + '</td><td><span class="badge badge-yellow">Group ' + group + '</span></td></tr>';
-  
-  if (surfaceInterval !== null) {
-    html += '<tr><td>Surface Interval</td><td class="time-cell">' + formatTime(surfaceInterval) + '</td><td><span class="badge badge-green">Credit: ' + formatTime(siCredit) + '</span></td></tr>';
+  let statusBadge = '';
+  if (tnt === null) {
+    statusBadge = '<span class="badge badge-yellow">Enter second dive depth</span>';
+  } else if (time2 !== null && time2 > tnt) {
+    statusBadge = '<span class="badge badge-red">Exceeds limits — deco required</span>';
+  } else if (tnt < 15) {
+    statusBadge = '<span class="badge badge-yellow">Very short limit — consider shorter dive</span>';
+  } else {
+    statusBadge = '<span class="badge badge-green">Within limits</span>';
   }
   
-  html += '<tr><td>Adjusted Residual Nitrogen Time</td><td class="time-cell">' + formatTime(adjustedRNT) + '</td><td>' + (adjustedRNT > 0 ? '<span class="badge badge-yellow">Must Account For</span>' : '<span class="badge badge-green">Cleared</span>') + '</td></tr>';
-  
-  if (depth2M !== null && time2Min !== null) {
-    const totalNitrogenLoad = adjustedRNT + time2Min;
-    let status = '';
-    if (totalNitrogenLoad <= 60) {
-      status = '<span class="badge badge-green">Within Limits</span>';
-    } else if (totalNitrogenLoad <= 90) {
-      status = '<span class="badge badge-yellow">Conservative</span>';
-    } else {
-      status = '<span class="badge badge-red">Exceeds Recommended</span>';
-    }
-    html += '<tr><td>Second Dive Planned Time</td><td class="time-cell">' + formatTime(time2Min) + '</td><td>' + status + '</td></tr>';
-    html += '<tr style="background:#fdf2f4;border-top:2px solid var(--accent);"><td><strong>Total Nitrogen Load</strong></td><td class="time-cell" style="font-weight:700;">' + formatTime(totalNitrogenLoad) + '</td><td>' + status + '</td></tr>';
-  }
-  
-  document.getElementById('repeatTableBody').innerHTML = html;
+  const tableHtml = `
+    <tr><td>First Dive</td><td>${formatTime(time1)} @ ${depthUnit === 'm' ? Math.round(depth1) + ' m' : Math.round(depth1 * M_TO_FT) + ' ft'}</td><td>RNT: ${formatTime(rnt)}</td></tr>
+    <tr><td>Residual Group</td><td>${group}</td><td>Based on first dive profile</td></tr>
+    <tr><td>Surface Interval</td><td>${formatTime(surfaceInterval || 0)}</td><td>Credit: ${formatTime(siCredit)}</td></tr>
+    <tr><td>Adjusted RNT</td><td>${formatTime(adjustedRNT)}</td><td>After surface interval credit</td></tr>
+    <tr><td>Total Nitrogen Time</td><td>${tnt !== null ? formatTime(tnt) : '—'}</td><td>${statusBadge}</td></tr>
+  `;
+  document.getElementById('repeatTableBody').innerHTML = tableHtml;
 }
 
+function getNDL(depthM, gasType) {
+  const table = NOAA_NDL_AIR || {};
+  const depths = Object.keys(table).map(Number).sort((a, b) => a - b);
+  if (depthM <= depths[0]) return table[depths[0]];
+  if (depthM >= depths[depths.length - 1]) return null;
+  for (let i = 0; i < depths.length - 1; i++) {
+    if (depthM >= depths[i] && depthM <= depths[i + 1]) {
+      const d1 = depths[i], d2 = depths[i + 1];
+      const ndl1 = table[d1], ndl2 = table[d2];
+      const ratio = (depthM - d1) / (d2 - d1);
+      return Math.round(ndl1 + ratio * (ndl2 - ndl1));
+    }
+  }
+  return null;
+}
+
+// NOAA Air NDL table (same as NDL calculator)
+const NOAA_NDL_AIR = {
+  10: 200, 12: 167, 14: 135, 15: 120, 18: 72, 20: 56, 21: 50, 22: 45,
+  23: 40, 24: 35, 25: 33, 26: 30, 27: 27, 28: 25, 29: 22, 30: 20,
+  31: 18, 32: 16, 33: 14, 34: 12, 35: 11, 36: 10, 37: 9, 38: 8, 39: 7, 40: 6
+};
+
 // --- Init ---
-['depth1Input', 'time1Input', 'surfaceIntervalInput', 'depth2Input', 'time2Input'].forEach(id => {
-  document.getElementById(id).addEventListener('input', calculate);
-});
+document.getElementById('depth1Input').addEventListener('input', calculate);
+document.getElementById('time1Input').addEventListener('input', calculate);
+document.getElementById('surfaceIntervalInput').addEventListener('input', calculate);
+document.getElementById('depth2Input').addEventListener('input', calculate);
+document.getElementById('time2Input').addEventListener('input', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
   calculate();
