@@ -294,6 +294,17 @@
       </div>
     </div>
 
+    <label>BCD Type</label>
+    <select id="bcdType" onchange="calculate()">
+      <option value="jacket" selected>Jacket-style BCD (foam back, large bladder)</option>
+      <option value="integrated">Integrated BCD (low-profile)</option>
+      <option value="wing">Wing / tech BCD (minimal fabric)</option>
+    </select>
+
+    <p class="hint">
+      Your BCD's inherent lift matters at the weighting check. Jacket-style BCDs carry more foam and bladder lift (slightly less lead needed); wings add the least, so ballast sits mostly on your belt or trim pockets.
+    </p>
+
     <label>Additional Gear</label>
     <select id="extraGear" onchange="calculate()">
       <option value="none" selected>Standard (BCD, regs, boots, mask)</option>
@@ -349,6 +360,14 @@ const EXPERIENCE_ADJUST = {
   beginner: 1,        // Safety margin — beginners often under-weight and get unlucky with BCD/tank lift
   intermediate: 0,    // Standard recommendation
   advanced: -0.75     // Precision trim — experienced divers fine-tune their setup
+};
+
+// BCD inherent-lift adjustment (lbs subtracted from lead needed)
+// More inherent BCD lift = less ballast required to reach neutral with BCD deflated
+const BCD_ADJUST = {
+  jacket: -0.5,       // Thick foam back panel + large bladder — most inherent lift
+  integrated: -0.25,  // Low-profile foam — moderate inherent lift
+  wing: 0             // Minimal fabric — baseline; ballast lives on belt/trim pockets
 };
 
 // Base weight estimates in pounds (will convert to kg for display)
@@ -429,6 +448,7 @@ function calculate() {
   const bodyType = document.getElementById('bodyType').value;
   const extraGear = document.getElementById('extraGear').value;
   const experience = document.getElementById('experience').value;
+  const bcdType = document.getElementById('bcdType').value;
   const tempC = parseFloat(document.getElementById('tempInput').value);
   let bodyWeightLbs = parseFloat(document.getElementById('bodyWeightInput').value);
   if (!isNaN(bodyWeightLbs) && weightUnit === 'kg') {
@@ -459,6 +479,9 @@ function calculate() {
   
   // Apply dive experience adjustment
   baseWeight += EXPERIENCE_ADJUST[experience];
+  
+  // Apply BCD inherent-lift compensation (negative = less lead needed)
+  baseWeight += BCD_ADJUST[bcdType];
   
   // Temperature adjustment (colder water = thicker suit assumed, but we already have explicit thickness)
   // This is a minor adjustment for very cold or warm water beyond what wetsuit choice implies
@@ -534,6 +557,13 @@ function calculate() {
   if (Math.abs(expAdj) > 0.01) {
     const expLabel = experience === 'beginner' ? 'Beginner safety margin' : experience === 'advanced' ? 'Advanced precision trim' : 'Standard';
     html += '<tr><td>Dive Experience Adjustment</td><td>' + (expAdj > 0 ? '+' : '') + expAdj.toFixed(2) + '</td><td>' + lbsToKg(Math.abs(expAdj)).toFixed(1) + '</td><td>' + expLabel + '</td></tr>';
+  }
+  
+  // BCD adjustment
+  const bcdAdj = BCD_ADJUST[bcdType];
+  if (Math.abs(bcdAdj) > 0.01) {
+    const bcdLabel = bcdType === 'jacket' ? 'Jacket BCD inherent lift offsets ballast' : bcdType === 'integrated' ? 'Integrated BCD slight lift offset' : 'Wing BCD — no offset (baseline)';
+    html += '<tr><td>BCD Buoyancy Compensation</td><td>' + (bcdAdj > 0 ? '+' : '') + bcdAdj.toFixed(2) + '</td><td>' + lbsToKg(Math.abs(bcdAdj)).toFixed(1) + '</td><td>' + bcdLabel + '</td></tr>';
   }
   
   // Tank info row
