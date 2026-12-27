@@ -40,6 +40,7 @@
     margin-bottom: 24px;
     border-radius: 0 0 16px 16px;
     box-shadow: 0 4px 20px rgba(0,119,182,0.15);
+    position: relative;
   }
 
   header h1 {
@@ -52,6 +53,31 @@
   header p {
     color: rgba(255,255,255,0.8);
     font-size: 0.85rem;
+  }
+
+  .home-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    transition: all 0.2s;
+    position: absolute;
+    left: 20px;
+    top: 28px;
+  }
+
+  .home-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  @media (max-width: 700px) {
+    .home-link {
+      position: static;
+      margin-bottom: 16px;
+    }
   }
 
   .container {
@@ -247,6 +273,7 @@
 <body>
 
 <header>
+  <a class="home-link" href="../index.html">← All Calculators</a>
   <h1>Air Sharing Calculator</h1>
   <p>Two divers, one octopus — how long you both last sharing gas at various depths</p>
 </header>
@@ -505,144 +532,116 @@ function calculate() {
   const depthM = getDepthMeters();
   const diverCount = getDiverCount();
   
-  if (!sac1 || !sac2 || depthM === null) {
+  if (!tankCF || !pressurePSI || !sac1 || !sac2) {
     document.getElementById('sumTime').textContent = '—';
     document.getElementById('sumGasUsed').textContent = '—';
     document.getElementById('sumCombinedSAC').textContent = '—';
     document.getElementById('sumPerDiver').textContent = '—';
-    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr>';
-    return;
-  }
-  
-  // Convert tank to bar capacity
-  let startBar = null;
-  if (tankCF && pressurePSI) {
-    // Approximate: 1 cf ≈ 7 liters, 1 bar ≈ 10 liters at surface
-    // So 1 cf ≈ 0.7 bar at surface
-    const tankLiters = tankCF * 28.3168; // cf to liters
-    startBar = (tankLiters * pressurePSI / PSI_PER_BAR) / tankLiters * 10; // Simplified
-    // Better: use standard conversion
-    startBar = psiToBar(pressurePSI);
-  }
-  
-  const ambientAtm = depthM / 10 + 1;
-  const combinedSAC = sac1 + sac2;
-  const drainRate = combinedSAC * ambientAtm;
-  
-  if (startBar) {
-    const airTime = startBar / drainRate;
-    const perDiverTime = airTime * diverCount; // If they took turns breathing separately
-    
-    document.getElementById('sumTime').textContent = formatTime(airTime);
-    document.getElementById('sumGasUsed').textContent = startBar.toFixed(1);
-    document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/m';
-    document.getElementById('sumPerDiver').textContent = formatTime(perDiverTime);
-  } else {
-    document.getElementById('sumTime').textContent = '—';
-    document.getElementById('sumGasUsed').textContent = '—';
-    document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/m';
-    document.getElementById('sumPerDiver').textContent = '—';
-  }
-  
-  // Depth table
-  const depths = generateDepthList(depthM);
-  let html = '';
-  for (const d of depths) {
-    const atm = d / 10 + 1;
-    const displayDepth = depthUnit === 'm' ? d.toFixed(0) + ' m' : Math.round(d * M_TO_FT) + ' ft';
-    const drainRateAtDepth = combinedSAC * atm;
-    
-    if (startBar) {
-      const airTime = startBar / drainRateAtDepth;
-      let badge = '';
-      if (airTime >= 30) badge = '<span class="badge badge-green">Good</span>';
-      else if (airTime >= 15) badge = '<span class="badge badge-yellow">Moderate</span>';
-      else badge = '<span class="badge badge-red">Short</span>';
-      
-      const isCurrent = Math.abs(d - depthM) < 0.5;
-      const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
-      html += '<tr' + rowStyle + '><td>' + displayDepth + (isCurrent ? ' ◀' : '') + '</td><td>' + atm.toFixed(1) + '</td><td>' + drainRateAtDepth.toFixed(2) + ' bar/m</td><td class="time-cell">' + formatTime(airTime) + '</td><td>' + badge + '</td></tr>';
-    } else {
-      html += '<tr><td>' + displayDepth + '</td><td>' + atm.toFixed(1) + '</td><td>' + drainRateAtDepth.toFixed(2) + ' bar/m</td><td class="time-cell" style="color:var(--muted);">Need tank &amp; pressure</td><td></td></tr>';
-    }
-  }
-  document.getElementById('depthTableBody').innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see table</td></tr>';
-  
-  calculateEmergency();
-}
-
-function generateDepthList(currentDepth) {
-  const standardDepthsM = [5, 10, 12, 15, 18, 20, 25, 30, 35, 40];
-  if (currentDepth === null) return standardDepthsM;
-  const depths = new Set(standardDepthsM);
-  const rounded = Math.round(currentDepth);
-  depths.add(rounded);
-  return Array.from(depths).sort((a, b) => a - b);
-}
-
-function formatTime(minutes) {
-  if (!minutes || minutes < 1) return '<1 min';
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  if (h > 0) return h + 'h ' + m + 'm';
-  return m + ' min';
-}
-
-function calculateEmergency() {
-  const tankCF = getTankCF();
-  const pressurePSI = getPressurePSI();
-  const sac1 = getSACBar(1);
-  const sac2 = getSACBar(2);
-  const depthM = getDepthMeters();
-  
-  if (!tankCF || !pressurePSI || !sac1 || !sac2 || depthM === null) {
+    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter tank, pressure, and SAC rates above</td></tr>';
     document.getElementById('emergencyTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr>';
     return;
   }
   
-  const startBar = psiToBar(pressurePSI);
-  const ambientAtm = depthM / 10 + 1;
+  const pressureBar = psiToBar(pressurePSI);
+  const ambientPressure = (depthM !== null) ? (depthM / 10 + 1) : 1;
   const combinedSAC = sac1 + sac2;
-  const drainRate = combinedSAC * ambientAtm;
+  const drainRateAtDepth = combinedSAC * ambientPressure; // bar/min
   
+  // Total gas in tank (in surface-equivalent bar)
+  const totalGasBar = pressureBar;
+  
+  // Shared air time at current depth
+  let sharedTime = null;
+  if (depthM !== null && drainRateAtDepth > 0) {
+    sharedTime = totalGasBar / drainRateAtDepth;
+  }
+  
+  // Time per diver if they split the tank evenly
+  const timePerDiver = sharedTime ? sharedTime * 2 : null;
+  
+  document.getElementById('sumTime').textContent = sharedTime ? formatTime(sharedTime) : '—';
+  document.getElementById('sumGasUsed').textContent = pressureBar.toFixed(0);
+  document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/min';
+  document.getElementById('sumPerDiver').textContent = timePerDiver ? formatTime(timePerDiver) : '—';
+  
+  // Build depth comparison table
+  const depths = [10, 15, 20, 25, 30, 35, 40];
   let html = '';
   
-  // Scenario 1: One diver panics and uses 50% more air
-  const panicSAC = combinedSAC * 1.5;
-  const panicDrain = panicSAC * ambientAtm;
-  const panicTime = startBar / panicDrain;
-  html += '<tr><td>Panic Scenario (50% increased consumption)</td><td class="time-cell">' + startBar.toFixed(0) + ' bar</td><td>' + formatTime(panicTime) + '</td><td><span class="badge badge-yellow">Stay Calm, Control Breathing</span></td></tr>';
+  for (const d of depths) {
+    const atm = d / 10 + 1;
+    const drainRate = combinedSAC * atm;
+    const timeAtDepth = totalGasBar / drainRate;
+    
+    let badge = '';
+    if (timeAtDepth >= 60) {
+      badge = '<span class="badge badge-green">Good</span>';
+    } else if (timeAtDepth >= 30) {
+      badge = '<span class="badge badge-yellow">Moderate</span>';
+    } else {
+      badge = '<span class="badge badge-red">Short</span>';
+    }
+    
+    const isCurrentDepth = depthM !== null && Math.abs(d - depthM) < 2;
+    const rowStyle = isCurrentDepth ? ' style="background:#eef6fb;font-weight:600;"' : '';
+    
+    html += '<tr' + rowStyle + '><td>' + (depthUnit === 'ft' ? Math.round(d * M_TO_FT) + ' ft' : d + ' m') + '</td><td>' + atm.toFixed(1) + ' atm</td><td>' + drainRate.toFixed(2) + ' bar/min</td><td class="time-cell">' + formatTime(timeAtDepth) + '</td><td>' + badge + '</td></tr>';
+  }
   
-  // Scenario 2: Ascend from current depth to 5m (safe stop depth)
-  const safeDepthM = 5;
-  const safeAtm = safeDepthM / 10 + 1;
-  const safeDrain = combinedSAC * safeAtm;
-  const ascentTime = (depthM - safeDepthM) / 10 * 3; // Assume 3 min per 10m ascent rate
-  const gasForAscent = safeDrain * ascentTime;
-  const remainingAfterAscent = startBar - gasForAscent;
-  html += '<tr><td>Controlled Ascent to 5m</td><td class="time-cell">' + remainingAfterAscent.toFixed(0) + ' bar remaining</td><td>' + formatTime(ascentTime) + '</td><td><span class="badge badge-green">Safe Ascent Rate</span></td></tr>';
+  document.getElementById('depthTableBody').innerHTML = html;
   
-  // Scenario 3: Emergency swimming ascent (faster, less safe)
-  const emergencyAscentTime = (depthM - safeDepthM) / 10 * 5; // Faster but riskier
-  const emergencyGas = safeDrain * emergencyAscentTime;
-  const emergencyRemaining = startBar - emergencyGas;
-  html += '<tr><td>Emergency Swimming Ascent</td><td class="time-cell">' + emergencyRemaining.toFixed(0) + ' bar remaining</td><td>' + formatTime(emergencyAscentTime) + '</td><td><span class="badge badge-red">Last Resort Only</span></td></tr>';
+  // Build emergency scenarios table
+  let emergencyHTML = '';
   
-  // Scenario 4: Share equally until both reach reserve
-  const reserveBar = startBar * 0.25; // 25% reserve rule
-  const usableForSharing = startBar - reserveBar;
-  const sharingTime = usableForSharing / drainRate;
-  html += '<tr><td>Share Until 25% Reserve</td><td class="time-cell">' + reserveBar.toFixed(0) + ' bar reserve</td><td>' + formatTime(sharingTime) + '</td><td><span class="badge badge-yellow">Turn Around Point</span></td></tr>';
+  if (depthM !== null && drainRateAtDepth > 0) {
+    // Scenario 1: One diver out of air completely
+    const remainingGas50Percent = totalGasBar * 0.5;
+    const timeRemaining50 = remainingGas50Percent / drainRateAtDepth;
+    emergencyHTML += '<tr><td>One diver runs low (50% gas left)</td><td class="time-cell">' + formatTime(remainingGas50Percent) + '</td><td class="time-cell">' + formatTime(timeRemaining50) + '</td><td>Both ascend together, sharing octopus</td></tr>';
+    
+    // Scenario 2: 25% gas remaining
+    const remainingGas25Percent = totalGasBar * 0.25;
+    const timeRemaining25 = remainingGas25Percent / drainRateAtDepth;
+    emergencyHTML += '<tr><td>Critical reserve (25% gas left)</td><td class="time-cell">' + formatTime(remainingGas25Percent) + '</td><td class="time-cell">' + formatTime(timeRemaining25) + '</td><td>Immediate controlled ascent</td></tr>';
+    
+    // Scenario 3: Emergency with safety stop
+    const gasForSafetyStop = drainRateAtDepth * 3; // ~3 min safety stop at depth
+    const remainingGasForAscent = totalGasBar - gasForSafetyStop;
+    const timeForAscent = remainingGasForAscent / drainRateAtDepth;
+    emergencyHTML += '<tr><td>With 3-min safety stop reserve</td><td class="time-cell">' + formatTime(remainingGasForAscent) + '</td><td class="time-cell">' + formatTime(timeForAscent) + '</td><td>Plan for mandatory safety stop</td></tr>';
+    
+    // Scenario 4: Solo ascent (one diver takes all remaining gas)
+    const soloSAC = sac1; // Assume diver 1 is the one ascending alone
+    const soloDrainRate = soloSAC * ambientPressure;
+    const timeForSoloAscent = totalGasBar / soloDrainRate;
+    emergencyHTML += '<tr><td>One diver ascends alone (other stays)</td><td class="time-cell">' + formatTime(totalGasBar) + '</td><td class="time-cell">' + formatTime(timeForSoloAscent) + '</td><td>Last resort only — stay together if possible</td></tr>';
+  }
   
-  document.getElementById('emergencyTableBody').innerHTML = html;
+  if (emergencyHTML === '') {
+    emergencyHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr>';
+  }
+  
+  document.getElementById('emergencyTableBody').innerHTML = emergencyHTML;
+}
+
+function formatTime(minutes) {
+  if (!minutes || minutes <= 0) return '—';
+  if (minutes >= 60) {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+  }
+  return Math.round(minutes) + ' min';
 }
 
 // --- Init ---
-document.getElementById('depthInput').addEventListener('input', calculate);
+['tankManual', 'pressureManual', 'depthInput', 'sac1Manual', 'sac2Manual'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+document.getElementById('diverCount').addEventListener('change', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
-  onSacChange(1);
-  onSacChange(2);
   calculate();
 });
 </script>
