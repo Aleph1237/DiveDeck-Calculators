@@ -261,15 +261,37 @@
   <div class="panel">
     <h2>Gear Configuration</h2>
 
-    <label>Wetsuit Type &amp; Thickness</label>
-    <select id="wetsuit" onchange="calculate()">
-      <option value="0">No wetsuit (swimsuit/rash guard only)</option>
-      <option value="1">1mm wetsuit (shorty or tropical)</option>
-      <option value="2">2mm wetsuit</option>
-      <option value="3" selected>3mm wetsuit (temperate)</option>
-      <option value="5">5mm wetsuit (cool water)</option>
-      <option value="7">7mm wetsuit (cold water)</option>
+    <label>Exposure Suit Type</label>
+    <select id="suitType" onchange="setSuitType()">
+      <option value="wetsuit" selected>Wetsuit</option>
+      <option value="semidry">Semi-dry suit</option>
+      <option value="drysuit">Drysuit</option>
     </select>
+
+    <div id="wetsuitGroup">
+      <label>Wetsuit Thickness</label>
+      <select id="wetsuit" onchange="calculate()">
+        <option value="0">No wetsuit (swimsuit/rash guard only)</option>
+        <option value="1">1mm wetsuit (shorty or tropical)</option>
+        <option value="2">2mm wetsuit</option>
+        <option value="3" selected>3mm wetsuit (temperate)</option>
+        <option value="5">5mm wetsuit (cool water)</option>
+        <option value="7">7mm wetsuit (cold water)</option>
+      </select>
+    </div>
+
+    <div id="undergarmentGroup" style="display:none;">
+      <label>Undergarment Thickness</label>
+      <select id="undergarment" onchange="calculate()">
+        <option value="none">None / swimsuit (tropical dry suit)</option>
+        <option value="light" selected>Light (short-sleeve top &amp; bottoms)</option>
+        <option value="mid">Medium (long-john fleece or 2mm semi-dry)</option>
+        <option value="heavy">Heavy (thick fleece + vest, polar missions)</option>
+      </select>
+      <p class="hint">
+        With a dry or semi-dry suit, insulation comes from what you wear underneath — the suit itself contributes little buoyancy once vented. Colder water = thicker undergarment.
+      </p>
+    </div>
 
     <div class="row">
       <div>
@@ -362,6 +384,23 @@ const EXPERIENCE_ADJUST = {
   advanced: -0.75     // Precision trim — experienced divers fine-tune their setup
 };
 
+// Dry/semi-dry suit base adjustment: trapped gas management margin
+// A drysuit holds a compressible air layer; a small fixed margin keeps the
+// estimate conservative since venting skill varies widely
+const SUIT_BASE_ADJUST = {
+  wetsuit: 0,
+  semidry: 0,     // negligible gas layer
+  drysuit: 1      // +1 lb margin for trapped-gas management
+};
+
+// Undergarment buoyancy (lbs added) — fleece/thermal layers are mildly buoyant
+const UNDERGARMENT_ADJUST = {
+  none: 0,
+  light: 0.5,
+  mid: 1,
+  heavy: 1.5
+};
+
 // BCD inherent-lift adjustment (lbs subtracted from lead needed)
 // More inherent BCD lift = less ballast required to reach neutral with BCD deflated
 const BCD_ADJUST = {
@@ -437,12 +476,21 @@ function setWeightUnit(unit) {
   calculate();
 }
 
+function setSuitType() {
+  const suitType = document.getElementById('suitType').value;
+  document.getElementById('wetsuitGroup').style.display = suitType === 'wetsuit' ? '' : 'none';
+  document.getElementById('undergarmentGroup').style.display = suitType === 'wetsuit' ? 'none' : '';
+  calculate();
+}
+
 function lbsToKg(lbs) { return lbs * 0.453592; }
 function kgToLbs(kg) { return kg / 0.453592; }
 
 function calculate() {
   const waterType = document.getElementById('waterType').value;
   const wetsuitThickness = document.getElementById('wetsuit').value;
+  const suitType = document.getElementById('suitType').value;
+  const undergarment = document.getElementById('undergarment').value;
   const tankType = document.getElementById('tankType').value;
   const tankFill = document.getElementById('tankFill').value;
   const bodyType = document.getElementById('bodyType').value;
@@ -471,8 +519,17 @@ function calculate() {
   // Apply water type modifier
   baseWeight *= BASE_WEIGHTS.water[waterType];
   
-  // Apply wetsuit buoyancy compensation
-  baseWeight += Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
+  // Apply exposure suit buoyancy compensation
+  let suitComp, suitCompLabel;
+  if (suitType === 'wetsuit') {
+    suitComp = Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
+    suitCompLabel = 'Wetsuit Buoyancy Compensation (' + wetsuitThickness + 'mm)';
+  } else {
+    suitComp = UNDERGARMENT_ADJUST[undergarment] + SUIT_BASE_ADJUST[suitType];
+    const ugName = undergarment === 'none' ? 'no undergarment' : undergarment === 'light' ? 'light undergarment' : undergarment === 'mid' ? 'medium undergarment' : 'heavy undergarment';
+    suitCompLabel = (suitType === 'drysuit' ? 'Drysuit' : 'Semi-dry') + ' Compensation (' + ugName + (suitType === 'drysuit' ? ' + gas margin' : '') + ')';
+  }
+  baseWeight += suitComp;
   
   // Apply extra gear adjustment
   baseWeight += BASE_WEIGHTS.extra[extraGear];
@@ -540,10 +597,12 @@ function calculate() {
     html += '<tr><td>' + waterType.charAt(0).toUpperCase() + waterType.slice(1) + ' Water Adjustment</td><td>' + (waterAdj > 0 ? '+' : '') + waterAdj.toFixed(1) + '</td><td>' + lbsToKg(Math.abs(waterAdj)).toFixed(1) + '</td><td>' + (waterType === 'fresh' ? 'Less dense — need less weight' : waterType === 'alt' ? 'High altitude effects' : 'Standard salt water') + '</td></tr>';
   }
   
-  // Wetsuit compensation
-  const wetsuitAdj = Math.abs(BASE_WEIGHTS.wetsuit[wetsuitThickness]);
-  if (wetsuitAdj > 0) {
-    html += '<tr><td>Wetsuit Buoyancy Compensation (' + wetsuitThickness + 'mm)</td><td>+' + wetsuitAdj.toFixed(1) + '</td><td>' + lbsToKg(wetsuitAdj).toFixed(1) + '</td><td>Wetsuit adds buoyancy — need extra weight</td></tr>';
+  // Exposure suit compensation
+  if (suitComp > 0.01) {
+    const suitNote = suitType === 'wetsuit' ? 'Wetsuit adds buoyancy — need extra weight'
+      : suitType === 'drysuit' ? 'Undergarment lift + drysuit gas management margin'
+      : 'Semi-dry undergarment lift';
+    html += '<tr><td>' + suitCompLabel + '</td><td>+' + suitComp.toFixed(1) + '</td><td>' + lbsToKg(suitComp).toFixed(1) + '</td><td>' + suitNote + '</td></tr>';
   }
   
   // Extra gear
