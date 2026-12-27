@@ -258,16 +258,33 @@
   .badge-yellow { background: #fef7e6; color: #b45309; }
   .badge-red { background: #fde8ec; color: #dc2626; }
 
-  .footer {
+  .site-footer {
     margin-top: 28px;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
     font-size: 0.72rem;
     color: var(--muted);
-    text-align: center;
-    max-width: 640px;
     line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
   }
 
-  .footer strong { color: var(--text); }
+  .site-footer strong { color: var(--text); }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-footer a:hover { text-decoration: underline; }
+
+  .footer-brand {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3px;
+  }
 </style>
 </head>
 <body>
@@ -339,19 +356,20 @@
     </div>
     <table>
       <thead><tr><th>Mix (FO2)</th><th>MOD (Working 1.4)</th><th>EAD at Depth</th><th>Status</th></tr></thead>
-      <tbody id="mixTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter depth to see mix recommendations</td></tr></tbody>
+      <tbody id="mixTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter depth and FO2 to see recommendations</td></tr></tbody>
     </table>
   </div>
 
 </div>
 
-<p class="footer">
-  <strong>Disclaimer:</strong> This calculator provides rough estimates for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on this tool for actual nitrox planning.<br><br>
-  <strong>Formulas:</strong><br>
+<footer class="site-footer">
+  <p><strong>Disclaimer:</strong> This calculator provides rough estimates for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on this tool for actual nitrox planning.</p>
+  <p class="footer-extra"><strong>Formulas:</strong><br>
   MOD = (PO2 / FO2 - 1) × 10 meters<br>
   EAD = (Depth + 10) × (1 - FO2) / 0.79 - 10<br>
-  PO2 at depth = FO2 × (Depth / 10 + 1)
-</p>
+  PO2 at depth = FO2 × (Depth / 10 + 1)</p>
+  <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
+</footer>
 
 <script>
 // --- State ---
