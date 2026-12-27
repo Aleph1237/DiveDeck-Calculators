@@ -236,16 +236,33 @@
 
   .cta-link:hover { background: var(--accent2); }
 
-  .footer {
+  .site-footer {
     margin-top: 28px;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
     font-size: 0.72rem;
     color: var(--muted);
-    text-align: center;
-    max-width: 640px;
     line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
   }
 
-  .footer strong { color: var(--text); }
+  .site-footer strong { color: var(--text); }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-footer a:hover { text-decoration: underline; }
+
+  .footer-brand {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3px;
+  }
 </style>
 </head>
 <body>
@@ -347,10 +364,10 @@
 
 </div>
 
-<p class="footer">
-  <strong>Disclaimer:</strong> This calculator provides estimates based on your logged dive data. Actual air consumption varies with conditions, exertion, and physiology. Always carry a safety reserve and use a dive computer.<br><br>
-  DiveDeck Calculators · Built with 🤿
-</p>
+<footer class="site-footer">
+  <p><strong>Disclaimer:</strong> This calculator provides estimates based on your logged dive data. Actual air consumption varies with conditions, exertion, and physiology. Always carry a safety reserve and use a dive computer.</p>
+  <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
+</footer>
 
 <script>
 let depthUnit = 'm';
