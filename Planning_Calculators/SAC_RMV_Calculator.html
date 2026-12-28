@@ -117,9 +117,6 @@
     box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
   }
 
-  .row { display: flex; gap: 12px; }
-  .row > div { flex: 1; }
-
   .toggle-group {
     display: flex;
     margin-bottom: 16px;
@@ -143,6 +140,9 @@
 
   .toggle-btn.active { background: var(--accent); color: #fff; }
   .toggle-btn:hover:not(.active) { background: #eef4f8; }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
 
   .hint {
     font-size: 0.72rem;
@@ -172,7 +172,7 @@
 
   .summary-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 14px;
     margin-bottom: 20px;
   }
@@ -185,28 +185,26 @@
     border: 1px solid #e4edf4;
   }
 
-  .summary-card .big { font-size: 1.5rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .summary-card .big { font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
   .summary-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 600; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 20px; }
-  th { text-align: left; padding: 10px 12px; color: var(--accent); border-bottom: 2px solid var(--border); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fbfd; }
-  td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #f8fbfd; }
-
   .formula-box {
-    background: #f0f7fc;
-    border: 1px solid #c5ddf0;
+    background: #f0f7fb;
+    border: 1px solid #d0e4f0;
     border-radius: 10px;
-    padding: 16px 18px;
+    padding: 16px;
     margin-bottom: 16px;
-    font-size: 0.82rem;
-    color: var(--text);
-    line-height: 1.7;
+    font-size: 0.85rem;
+    line-height: 1.6;
   }
 
-  .formula-box strong { color: var(--accent); }
-  .formula-box code { background: #e4eef5; padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.8rem; }
+  .formula-box code {
+    background: #e1edf5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+  }
 
   .info-box {
     background: #fff8e6;
@@ -220,21 +218,6 @@
   }
 
   .info-box strong { color: #5c4a10; }
-
-  .cta-link {
-    display: inline-block;
-    margin-top: 16px;
-    padding: 12px 20px;
-    background: var(--accent);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    transition: background 0.2s;
-  }
-
-  .cta-link:hover { background: var(--accent2); }
 
   .site-footer {
     margin-top: 28px;
@@ -269,71 +252,74 @@
 
 <header>
   <a class="home-link" href="../index.html">← All Calculators</a>
-  <h1>🧮 SAC & RMV Calculator</h1>
-  <p>Calculate your personal Surface Air Consumption rate and Respiratory Minute Volume from logged dive data</p>
+  <h1>🧮 SAC &amp; RMV Calculator</h1>
+  <p>Calculate your personal Surface Air Consumption rate and Respiratory Minute Volume from logged dive data.</p>
 </header>
 
+<main>
 <div class="container">
 
   <!-- LEFT PANEL: Dive Data -->
-  <div class="panel">
-    <h2>Dive Log Data</h2>
+  <div class="panel" role="region" aria-labelledby="dive-data-heading">
+    <h2 id="dive-data-heading">Dive Log Data</h2>
 
-    <label>Average Depth</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnMeters" onclick="setDepthUnit('m')">Meters</button>
-      <button class="toggle-btn" id="btnFeet" onclick="setDepthUnit('ft')">Feet</button>
+    <label id="depth-unit-label">Average Depth</label>
+    <div class="toggle-group" role="group" aria-label="Depth unit selector">
+      <button class="toggle-btn active" id="btnMeters" onclick="setDepthUnit('m')" aria-pressed="true">Meters</button>
+      <button class="toggle-btn" id="btnFeet" onclick="setDepthUnit('ft')" aria-pressed="false">Feet</button>
     </div>
 
-    <input type="number" id="depthInput" placeholder="Average depth" step="0.1" value="20">
+    <label for="depthInput">Depth</label>
+    <input type="number" id="depthInput" placeholder="Average depth" step="0.1" value="20" aria-label="Average dive depth">
 
-    <label>Bottom Time (minutes)</label>
-    <input type="number" id="bottomTime" placeholder="Time at depth" step="1" value="30">
+    <label for="bottomTime">Bottom Time (minutes)</label>
+    <input type="number" id="bottomTime" placeholder="Time at depth" step="1" value="30" aria-label="Bottom time in minutes">
 
-    <label>Air Used</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnPSI" onclick="setPressureUnit('psi')">PSI</button>
-      <button class="toggle-btn" id="btnBar" onclick="setPressureUnit('bar')">Bar</button>
+    <label id="air-unit-label">Air Used</label>
+    <div class="toggle-group" role="group" aria-label="Air pressure unit selector">
+      <button class="toggle-btn active" id="btnPSI" onclick="setAirUnit('psi')" aria-pressed="true">PSI</button>
+      <button class="toggle-btn" id="btnBar" onclick="setAirUnit('bar')" aria-pressed="false">Bar</button>
     </div>
 
-    <input type="number" id="airUsed" placeholder="Pressure drop during dive" step="10" value="1000">
+    <label for="airUsedInput">Air Used (start → end)</label>
+    <input type="number" id="airUsedInput" placeholder="e.g., 1500" step="10" value="1500" aria-label="Air pressure used during dive">
   </div>
 
-  <!-- RIGHT PANEL: Tank Specs -->
-  <div class="panel">
-    <h2>Tank Specifications</h2>
+  <!-- RIGHT PANEL: Tank Info -->
+  <div class="panel" role="region" aria-labelledby="tank-specs-heading">
+    <h2 id="tank-specs-heading">Tank Specifications</h2>
 
-    <label>Tank Type (or enter manually)</label>
-    <select id="tankSelect" onchange="updateTankSpecs()">
-      <option value="">Custom tank...</option>
-      <option value="al50" data-cf="50" data-psi="3000">Aluminum 50 cf (HP 3000 psi)</option>
-      <option value="al62" data-cf="62" data-psi="3000">Aluminum 62 cf / 9L (LP 3000 psi)</option>
-      <option value="al70" data-cf="70" data-psi="3000">Aluminum 70 cf / 10L (LP 3000 psi)</option>
-      <option value="al80" data-cf="80" data-psi="3000" selected>Aluminum 80 cf / 11L (AL 80)</option>
-      <option value="hp95" data-cf="95" data-psi="3442">HP Steel 95 cf (3442 psi)</option>
-      <option value="hp100" data-cf="100" data-psi="3500">HP Steel 100 cf / 12L (3500 psi)</option>
-      <option value="steel120" data-cf="120" data-psi="3000">Steel 120 cf / 15L</option>
+    <label for="tankSelect">Tank Type (or enter manually)</label>
+    <select id="tankSelect" onchange="updateTankSpecs()" aria-label="Tank type">
+      <option value="">— Select Standard Tank —</option>
+      <option value="al50" data-cf="50" data-psi="3000">AL 50 cf (Small / Cobalt)</option>
+      <option value="al62" data-cf="62" data-psi="3000">AL 62 cf</option>
+      <option value="al70" data-cf="70" data-psi="3000">AL 70 cf</option>
+      <option value="al80" data-cf="80" data-psi="3000" selected>AL 80 cf (Standard)</option>
+      <option value="hp95" data-cf="95" data-psi="3500">HP 95 cf (Steel LP)</option>
+      <option value="al100" data-cf="100" data-psi="3000">AL 100 cf</option>
+      <option value="steel120" data-cf="120" data-psi="3000">Steel 120 cf</option>
     </select>
 
     <div class="row">
       <div>
-        <label>Tank Volume (cf)</label>
-        <input type="number" id="tankVolume" placeholder="Cubic feet" step="1" value="80">
+        <label for="tankVolume">Tank Volume (cf)</label>
+        <input type="number" id="tankVolume" placeholder="Cubic feet" step="1" value="80" aria-label="Tank volume in cubic feet">
       </div>
       <div>
-        <label>Tank Pressure (psi)</label>
-        <input type="number" id="tankPressure" placeholder="Rated pressure" step="50" value="3000">
+        <label for="tankPressure">Tank Pressure (psi)</label>
+        <input type="number" id="tankPressure" placeholder="Rated pressure" step="50" value="3000" aria-label="Tank pressure in PSI">
       </div>
     </div>
 
     <p class="hint">
-      SAC (Surface Air Consumption) measures how fast you breathe at the surface in PSI or bar per minute. RMV (Respiratory Minute Volume) expresses the same rate as volume — cubic feet or liters per minute. Both are useful for gas planning.
+      <strong>Tip:</strong> Use the tank type dropdown to auto-fill volume and rated pressure, or enter custom values if you have a non-standard cylinder.
     </p>
   </div>
 
   <!-- RESULTS -->
-  <div class="results-panel">
-    <h2>Your Consumption Rates</h2>
+  <div class="results-panel" role="region" aria-labelledby="results-heading">
+    <h2 id="results-heading">Your Consumption Rates</h2>
     <div class="summary-cards">
       <div class="summary-card"><div class="big" id="sumSACpsi">—</div><div class="lbl">SAC (PSI/min)</div></div>
       <div class="summary-card"><div class="big" id="sumSACbar">—</div><div class="lbl">SAC (Bar/min)</div></div>
@@ -342,55 +328,50 @@
     </div>
 
     <div class="formula-box">
-      <strong>Formula Used:</strong><br>
-      <code>SAC = [Air Used ÷ Bottom Time] ÷ [1 + (Depth ÷ 33)]</code> for feet<br>
-      <code>SAC = [Air Used ÷ Bottom Time] ÷ [1 + (Depth ÷ 10)]</code> for meters<br><br>
-      <strong>RMV = SAC × Tank Volume ÷ Tank Rated Pressure</strong><br><br>
-      The depth correction accounts for increased ambient pressure — air is denser at depth, so you consume more per breath. Normalizing to the surface gives you a baseline rate for planning future dives.
+      <strong>How it's calculated:</strong><br>
+      <code>SAC = (Air Used ÷ Bottom Time) ÷ ((Depth / 10) + 1)</code><br><br>
+      This normalizes your air consumption to surface conditions (1 atmosphere), giving you a baseline rate that can be adjusted for different depths and dive profiles.
     </div>
 
-    <table>
-      <thead><tr><th>Metric</th><th>Imperial</th><th>Metric</th></tr></thead>
-      <tbody id="resultsTable"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter your dive data above to calculate</td></tr></tbody>
-    </table>
-
-    <a href="Scuba_Tank_Air_Time_Calc.html" class="cta-link">📊 Use Your SAC Rate in the Tank Air Time Calculator →</a>
-
     <div class="info-box">
-      <strong>Typical SAC Rates:</strong> Relaxed beginner: 0.5–0.6 bar/min · Average recreational diver: 0.7–0.8 bar/min · Fit/experienced diver: 0.6–0.7 bar/min · Under stress/cold/current: 1.0+ bar/min<br><br>
-      <strong>Pro Tip:</strong> Calculate your SAC from multiple dives over time and use the average for more accurate gas planning. Your rate varies with conditions, fitness, and experience!
+      <strong>Why measure SAC?</strong> Everyone breathes differently. Knowing your personal SAC rate lets you predict air time more accurately for any dive plan, rather than relying on generic averages. Re-measure every 6–12 months or after significant changes in fitness, technique, or equipment.
     </div>
   </div>
 
 </div>
+</main>
 
 <footer class="site-footer">
-  <p><strong>Disclaimer:</strong> This calculator provides estimates based on your logged dive data. Actual air consumption varies with conditions, exertion, and physiology. Always carry a safety reserve and use a dive computer.</p>
+  <p><strong>Disclaimer:</strong> This calculator provides estimates based on logged dive data. Actual air consumption varies with conditions, stress, temperature, and technique. Use this as a planning tool alongside your dive computer and training guidelines.</p>
   <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
 </footer>
 
 <script>
 let depthUnit = 'm';
-let pressureUnit = 'psi';
+let airUnit = 'psi';
 
-function setDepthUnit(unit) {
-  depthUnit = unit;
-  document.getElementById('btnMeters').classList.toggle('active', unit === 'm');
-  document.getElementById('btnFeet').classList.toggle('active', unit === 'ft');
+function setDepthUnit(u) {
+  depthUnit = u;
+  document.getElementById('btnMeters').classList.toggle('active', u === 'm');
+  document.getElementById('btnFeet').classList.toggle('active', u === 'ft');
+  document.getElementById('btnMeters').setAttribute('aria-pressed', u === 'm');
+  document.getElementById('btnFeet').setAttribute('aria-pressed', u === 'ft');
   calculate();
 }
 
-function setPressureUnit(unit) {
-  pressureUnit = unit;
-  document.getElementById('btnPSI').classList.toggle('active', unit === 'psi');
-  document.getElementById('btnBar').classList.toggle('active', unit === 'bar');
+function setAirUnit(u) {
+  airUnit = u;
+  document.getElementById('btnPSI').classList.toggle('active', u === 'psi');
+  document.getElementById('btnBar').classList.toggle('active', u === 'bar');
+  document.getElementById('btnPSI').setAttribute('aria-pressed', u === 'psi');
+  document.getElementById('btnBar').setAttribute('aria-pressed', u === 'bar');
   calculate();
 }
 
 function updateTankSpecs() {
   const select = document.getElementById('tankSelect');
   const option = select.options[select.selectedIndex];
-  if (option.value) {
+  if (option && option.dataset.cf) {
     document.getElementById('tankVolume').value = option.dataset.cf;
     document.getElementById('tankPressure').value = option.dataset.psi;
     calculate();
@@ -400,7 +381,7 @@ function updateTankSpecs() {
 function calculate() {
   const depthInput = parseFloat(document.getElementById('depthInput').value);
   const bottomTime = parseFloat(document.getElementById('bottomTime').value);
-  const airUsedInput = parseFloat(document.getElementById('airUsed').value);
+  const airUsedInput = parseFloat(document.getElementById('airUsedInput').value);
   const tankVolume = parseFloat(document.getElementById('tankVolume').value);
   const tankPressure = parseFloat(document.getElementById('tankPressure').value);
 
@@ -409,53 +390,45 @@ function calculate() {
     document.getElementById('sumSACbar').textContent = '—';
     document.getElementById('sumRMVcf').textContent = '—';
     document.getElementById('sumRMVL').textContent = '—';
-    document.getElementById('resultsTable').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter your dive data above to calculate</td></tr>';
     return;
   }
 
-  // Normalize depth to feet for calculation
-  const depthFeet = depthUnit === 'ft' ? depthInput : depthInput * 3.28084;
-
-  // Normalize air used to PSI for calculation
-  const airUsedPSI = pressureUnit === 'psi' ? airUsedInput : airUsedInput * 14.5038;
-
-  // Calculate SAC (PSI per minute at surface)
-  const depthFactor = 1 + (depthFeet / 33);
-  const sacPSI = (airUsedPSI / bottomTime) / depthFactor;
-
-  // Convert to bar/min (1 bar = 14.5038 PSI)
+  // Convert depth to meters if in feet
+  const depthM = depthUnit === 'ft' ? depthInput * 0.3048 : depthInput;
+  
+  // Convert air used to PSI if in bar
+  const airUsedPSI = airUnit === 'bar' ? airUsedInput * 14.5038 : airUsedInput;
+  
+  // Calculate ambient pressure at average depth
+  const ambientAtm = (depthM / 10) + 1;
+  
+  // Calculate SAC in PSI/min
+  const sacPSI = (airUsedPSI / bottomTime) / ambientAtm;
+  
+  // Convert to bar/min
   const sacBar = sacPSI / 14.5038;
-
-  // Calculate RMV (volume per minute)
-  // RMV = SAC × Tank Volume ÷ Tank Rated Pressure
+  
+  // Calculate RMV (Respiratory Minute Volume)
+  // RMV = SAC × tank volume (in cf or L)
   const rmvCF = (sacPSI * tankVolume) / tankPressure;
-
-  // Convert to L/min (1 cf = 28.3168 L)
-  const rmvL = rmvCF * 28.3168;
+  const rmvL = rmvCF * 28.3168; // 1 cf = 28.3168 liters
 
   // Update summary cards
-  document.getElementById('sumSACpsi').textContent = sacPSI.toFixed(2);
-  document.getElementById('sumSACbar').textContent = sacBar.toFixed(2);
-  document.getElementById('sumRMVcf').textContent = rmvCF.toFixed(3);
-  document.getElementById('sumRMVL').textContent = rmvL.toFixed(2);
-
-  // Build results table
-  const tableHtml = `
-    <tr><td><strong>SAC Rate</strong></td><td>${sacPSI.toFixed(2)} PSI/min</td><td>${sacBar.toFixed(2)} bar/min</td></tr>
-    <tr><td><strong>RMV</strong></td><td>${rmvCF.toFixed(3)} cf/min</td><td>${rmvL.toFixed(2)} L/min</td></tr>
-    <tr><td><strong>Air Consumption at Depth</strong></td><td>${(airUsedPSI / bottomTime).toFixed(2)} PSI/min</td><td>${(airUsedInput / bottomTime).toFixed(2)} ${pressureUnit}/min</td></tr>
-  `;
-  document.getElementById('resultsTable').innerHTML = tableHtml;
+  document.getElementById('sumSACpsi').textContent = sacPSI.toFixed(1) + ' PSI/min';
+  document.getElementById('sumSACbar').textContent = sacBar.toFixed(2) + ' bar/min';
+  document.getElementById('sumRMVcf').textContent = rmvCF.toFixed(2) + ' cf/min';
+  document.getElementById('sumRMVL').textContent = rmvL.toFixed(1) + ' L/min';
 }
 
 // Initialize event listeners
 document.getElementById('depthInput').addEventListener('input', calculate);
 document.getElementById('bottomTime').addEventListener('input', calculate);
-document.getElementById('airUsed').addEventListener('input', calculate);
+document.getElementById('airUsedInput').addEventListener('input', calculate);
 document.getElementById('tankVolume').addEventListener('input', calculate);
 document.getElementById('tankPressure').addEventListener('input', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
+  updateTankSpecs();
   calculate();
 });
 </script>
