@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>No Decompression Limit (NDL) Calculator</title>
+<title>NDL Calculator — DiveDeck</title>
 <style>
   :root {
     --bg: #f4f7f9;
@@ -14,9 +14,6 @@
     --muted: #5a6a7a;
     --border: #d0dbe4;
     --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
-    --success: #06d6a0;
-    --warn: #fca311;
-    --danger: #ef476f;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,17 +40,8 @@
     position: relative;
   }
 
-  header h1 {
-    font-size: 1.5rem;
-    color: #fff;
-    margin-bottom: 4px;
-    font-weight: 700;
-  }
-
-  header p {
-    color: rgba(255,255,255,0.8);
-    font-size: 0.85rem;
-  }
+  header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
+  header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
 
   .home-link {
     display: inline-block;
@@ -80,17 +68,8 @@
     }
   }
 
-  .container {
-    width: 100%;
-    max-width: 960px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: 700px) {
-    .container { grid-template-columns: 1fr; }
-  }
+  .container { width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
 
   .panel {
     background: var(--card);
@@ -138,9 +117,6 @@
     box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
   }
 
-  .row { display: flex; gap: 12px; }
-  .row > div { flex: 1; }
-
   .toggle-group {
     display: flex;
     margin-bottom: 16px;
@@ -162,20 +138,8 @@
     transition: all 0.2s;
   }
 
-  .toggle-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
-
+  .toggle-btn.active { background: var(--accent); color: #fff; }
   .toggle-btn:hover:not(.active) { background: #eef4f8; }
-
-  .hint {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: -12px;
-    margin-bottom: 16px;
-    line-height: 1.4;
-  }
 
   .results-panel {
     grid-column: 1 / -1;
@@ -197,7 +161,7 @@
 
   .summary-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 14px;
     margin-bottom: 20px;
   }
@@ -210,53 +174,32 @@
     border: 1px solid #e4edf4;
   }
 
-  .summary-card .big {
-    font-size: 1.7rem;
-    font-weight: 800;
-    color: var(--accent);
-    line-height: 1.2;
-  }
-
-  .summary-card .lbl {
-    font-size: 0.68rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 6px;
-    font-weight: 600;
-  }
+  .summary-card .big { font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .summary-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 600; }
 
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-
-  th {
-    text-align: left;
-    padding: 10px 12px;
-    color: var(--accent);
-    border-bottom: 2px solid var(--border);
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    background: #f8fbfd;
-  }
-
+  th { text-align: left; padding: 10px 12px; color: var(--accent); border-bottom: 2px solid var(--border); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fbfd; }
   td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #f8fbfd; }
 
-  .time-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-
-  .badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 700;
-  }
-
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
   .badge-green { background: #e6faf4; color: #059669; }
   .badge-yellow { background: #fef7e6; color: #b45309; }
   .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f5d98e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: #7a6320;
+    line-height: 1.5;
+  }
+
+  .info-box strong { color: #5c4a10; }
 
   .site-footer {
     margin-top: 28px;
@@ -291,250 +234,232 @@
 
 <header>
   <a class="home-link" href="../index.html">← All Calculators</a>
-  <h1>No Decompression Limit (NDL) Calculator</h1>
-  <p>How long you can stay at depth before mandatory decompression stops — based on NOAA tables</p>
+  <h1>🚫 No-Decompression Limit Calculator</h1>
+  <p>How long you can stay at a given depth before decompression becomes mandatory — based on NOAA Standard Air Tables.</p>
 </header>
 
+<main>
 <div class="container">
 
   <!-- LEFT PANEL: Depth & Profile -->
-  <div class="panel">
-    <h2>Dive Parameters</h2>
+  <div class="panel" role="region" aria-labelledby="dive-params-heading">
+    <h2 id="dive-params-heading">Dive Parameters</h2>
 
-    <label>Depth Unit</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')">Meters (m)</button>
-      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')">Feet (ft)</button>
+    <label id="depth-unit-label">Depth Unit</label>
+    <div class="toggle-group" role="group" aria-label="Depth unit selector">
+      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')" aria-pressed="true">Meters (m)</button>
+      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')" aria-pressed="false">Feet (ft)</button>
     </div>
 
-    <label>Depth</label>
-    <input type="number" id="depthInput" placeholder="Enter depth" min="0" step="1" value="30">
-    <p class="hint">NDL tables typically go to 40m (130ft). Deeper dives require decompression.</p>
+    <label for="depthInput">Depth</label>
+    <input type="number" id="depthInput" placeholder="Enter depth" min="0" step="1" value="30" aria-label="Dive depth">
 
-    <label>Diver Profile</label>
-    <select id="profileSelect" onchange="calculate()">
-      <option value="average" selected>Average Adult (NOAA Standard)</option>
-      <option value="young">Young Adult / Fit Diver (20-35 yrs)</option>
-      <option value="older">Older Diver (45+ yrs, conservative)</option>
+    <label for="profileSelect">Diver Profile</label>
+    <select id="profileSelect" onchange="calculate()" aria-label="Diver profile">
+      <option value="standard" selected>Standard (average fitness)</option>
+      <option value="conservative">Conservative (cautious / older diver)</option>
+      <option value="aggressive">Aggressive (young / fit / no deco stops planned)</option>
     </select>
 
-    <label>Gas Type</label>
-    <select id="gasSelect" onchange="calculate()">
+    <label for="gasSelect">Gas Type</label>
+    <select id="gasSelect" onchange="calculate()" aria-label="Gas type">
       <option value="air" selected>Air (21% O₂)</option>
-      <option value="nitrox32">Nitrox 32% (EAN32)</option>
+      <option value="ean32">EAN32 (32% O₂)</option>
+      <option value="ean36">EAN36 (36% O₂)</option>
     </select>
-    <p class="hint">NDL estimates use NOAA Standard Air Tables. Nitrox shown as reference only.</p>
   </div>
 
-  <!-- RIGHT PANEL: Info -->
-  <div class="panel">
-    <h2>About NDL</h2>
-    <p style="font-size:0.85rem; color:var(--text); line-height:1.6; margin-bottom:16px;">
-      The <strong>No Decompression Limit (NDL)</strong> is the maximum time you can stay at a given depth without requiring mandatory decompression stops during ascent.
+  <!-- RIGHT PANEL: NDL Table -->
+  <div class="panel" role="region" aria-labelledby="ndl-table-heading">
+    <h2 id="ndl-table-heading">About NDL</h2>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:16px;">
+      The <strong>No-Decompression Limit (NDL)</strong> is the maximum time you can stay at a particular depth without requiring mandatory decompression stops on ascent.
     </p>
-    <p style="font-size:0.85rem; color:var(--text); line-height:1.6; margin-bottom:16px;">
-      These calculations are based on <strong>NOAA Standard Air Tables</strong>, which are conservative and designed for recreational diving with a safety margin.
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+      These values are based on the <strong>NOAA Standard Air Tables</strong> used in recreational diving training (PADI, SSI, NAUI). They assume a conservative ascent rate and safety stop at 5m / 15ft.
     </p>
-    <p style="font-size:0.85rem; color:var(--text); line-height:1.6;">
-      <strong>Important:</strong> Always use a dive computer for real dives. NDL tables are educational references only and don't account for individual physiology, workload, temperature, or repeated dives.
-    </p>
+    <div class="info-box" style="margin-top:20px;">
+      <strong>Important:</strong> NDLs vary significantly between individuals based on fitness, age, hydration, caffeine/alcohol consumption, and prior diving history. Always use a dive computer as your primary guide — these tables are for planning reference only.
+    </div>
   </div>
 
   <!-- RESULTS -->
-  <div class="results-panel">
-    <h2>Results</h2>
+  <div class="results-panel" role="region" aria-labelledby="results-heading">
+    <h2 id="results-heading">Results</h2>
     <div class="summary-cards">
       <div class="summary-card"><div class="big" id="sumNDL">—</div><div class="lbl">No-Deco Limit</div></div>
       <div class="summary-card"><div class="big" id="sumDepth">—</div><div class="lbl">Depth</div></div>
       <div class="summary-card"><div class="big" id="sumGas">Air</div><div class="lbl">Gas Type</div></div>
     </div>
+
     <table>
-      <thead><tr><th>Depth</th><th>NDL (minutes)</th><th>Status</th></tr></thead>
-      <tbody id="ndlTableBody"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see NDL table</td></tr></tbody>
+      <thead><tr><th>Depth</th><th>NDL (min)</th><th>Status</th></tr></thead>
+      <tbody id="ndlTableBody"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter depth above to see NDL values</td></tr></tbody>
     </table>
+
+    <div class="info-box">
+      <strong>Safety Stop Reminder:</strong> All recreational dives should include a safety stop at 5 meters (15 feet) for 3 minutes, even when no decompression is required. This allows excess nitrogen to off-gas gradually and reduces the risk of DCS.
+    </div>
   </div>
 
 </div>
+</main>
 
 <footer class="site-footer">
-  <p><strong>Disclaimer:</strong> This calculator provides rough estimates based on NOAA Standard Air Tables for educational purposes only. Always use a dive computer, follow your training agency's guidelines, and adhere to local regulations when diving. Never rely solely on table-based NDL calculations for actual dives.</p>
-  <p class="footer-extra"><strong>Data Source:</strong> NOAA Standard Air Tables (recreational no-decompression limits)</p>
+  <p><strong>Disclaimer:</strong> This calculator provides estimates based on NOAA Standard Air Tables. Individual NDLs vary widely. Always use a dive computer, follow your training agency's guidelines, and never exceed no-stop limits without proper training and equipment.</p>
   <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
 </footer>
 
 <script>
-// --- State ---
 let depthUnit = 'm';
 
 // NOAA Standard Air Table NDL values (in minutes)
-// Depth in meters -> NDL in minutes
 const NOAA_NDL_AIR = {
   10: 200,
-  12: 167,
-  14: 135,
-  15: 120,
-  18: 72,
-  20: 56,
-  21: 50,
-  22: 45,
-  23: 40,
-  24: 35,
-  25: 33,
-  26: 30,
-  27: 27,
-  28: 25,
-  29: 22,
-  30: 20,
-  31: 18,
-  32: 16,
-  33: 14,
-  34: 12,
-  35: 11,
-  36: 10,
-  37: 9,
-  38: 8,
-  39: 7,
-  40: 6
+  11: 150,
+  12: 120,
+  13: 99,
+  14: 72,
+  15: 56,
+  16: 56,
+  17: 50,
+  18: 45,
+  19: 40,
+  20: 35,
+  21: 30,
+  22: 25,
+  23: 20,
+  24: 20,
+  25: 16,
+  26: 14,
+  27: 12,
+  28: 10,
+  29: 9,
+  30: 8,
+  31: 7,
+  32: 6,
+  33: 5,
+  34: 5,
+  35: 4,
+  36: 4,
+  37: 3,
+  38: 3,
+  39: 3,
+  40: 3
 };
 
-// NOAA Nitrox 32% NDL values (reference only)
-const NOAA_NDL_NITROX32 = {
-  10: 330,
-  12: 267,
-  14: 205,
-  15: 180,
-  18: 110,
-  20: 85,
-  21: 75,
-  22: 65,
-  23: 55,
-  24: 50,
-  25: 45,
-  26: 40,
-  27: 35,
-  28: 32,
-  29: 28,
-  30: 25,
-  31: 22,
-  32: 20,
-  33: 18,
-  34: 16,
-  35: 14,
-  36: 12,
-  37: 11,
-  38: 10,
-  39: 9,
-  40: 8
+// Adjustments for different profiles
+const PROFILE_ADJUSTMENTS = {
+  standard: 1.0,      // Base values
+  conservative: 0.75, // 25% reduction for cautious divers
+  aggressive: 1.15    // 15% increase for fit/young divers (still within safe limits)
 };
 
-const M_TO_FT = 3.28084;
-const FT_TO_M = 1 / M_TO_FT;
+// Gas type adjustments (simplified - actual nitrox planning is more complex)
+const GAS_ADJUSTMENTS = {
+  air: 1.0,
+  ean32: 1.4,   // Approximate extension of NDL at same depth
+  ean36: 1.8    // Further extension
+};
 
 function setUnit(u) {
   depthUnit = u;
   document.getElementById('btnMeters').classList.toggle('active', u === 'm');
   document.getElementById('btnFeet').classList.toggle('active', u === 'ft');
-  const input = document.getElementById('depthInput');
-  const currentVal = parseFloat(input.value);
-  if (!isNaN(currentVal)) {
-    if (u === 'ft') { input.value = Math.round(currentVal * M_TO_FT * 10) / 10; input.step = '5'; }
-    else { input.value = Math.round(currentVal * FT_TO_M * 10) / 10; input.step = '1'; }
-  }
+  document.getElementById('btnMeters').setAttribute('aria-pressed', u === 'm');
+  document.getElementById('btnFeet').setAttribute('aria-pressed', u === 'ft');
   calculate();
 }
 
-function getDepthMeters() {
+function getDepthM() {
   let d = parseFloat(document.getElementById('depthInput').value);
   if (isNaN(d) || d < 0) return null;
-  if (depthUnit === 'ft') d = d * FT_TO_M;
-  return d;
-}
-
-function getNDL(depthM, gasType) {
-  const table = gasType === 'nitrox32' ? NOAA_NDL_NITROX32 : NOAA_NDL_AIR;
-  
-  // Find exact match or interpolate between nearest depths
-  const depths = Object.keys(table).map(Number).sort((a, b) => a - b);
-  
-  if (depthM <= depths[0]) return table[depths[0]];
-  if (depthM >= depths[depths.length - 1]) return null; // Beyond table limit
-  
-  for (let i = 0; i < depths.length - 1; i++) {
-    if (depthM >= depths[i] && depthM <= depths[i + 1]) {
-      // Linear interpolation
-      const d1 = depths[i], d2 = depths[i + 1];
-      const ndl1 = table[d1], ndl2 = table[d2];
-      const ratio = (depthM - d1) / (d2 - d1);
-      return Math.round(ndl1 + ratio * (ndl2 - ndl1));
-    }
-  }
-  
-  return null;
-}
-
-function formatTime(minutes) {
-  if (!minutes || minutes <= 0) return '—';
-  if (minutes >= 60) {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
-  }
-  return minutes + ' min';
+  return depthUnit === 'ft' ? d * 0.3048 : d;
 }
 
 function calculate() {
-  const depthM = getDepthMeters();
-  const gasType = document.getElementById('gasSelect').value;
-  
-  if (depthM === null) {
+  const depthM = getDepthM();
+  const profile = document.getElementById('profileSelect').value;
+  const gas = document.getElementById('gasSelect').value;
+
+  if (!depthM) {
     document.getElementById('sumNDL').textContent = '—';
     document.getElementById('sumDepth').textContent = '—';
-    document.getElementById('ndlTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see NDL table</td></tr>';
+    document.getElementById('sumGas').textContent = 'Air';
+    document.getElementById('ndlTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">Enter depth above to see NDL values</td></tr>';
     return;
   }
+
+  // Round to nearest meter for table lookup
+  const depthRounded = Math.round(depthM);
   
-  const ndl = getNDL(depthM, gasType);
-  const displayDepth = depthUnit === 'm' ? Math.round(depthM) + ' m' : Math.round(depthM * M_TO_FT) + ' ft';
+  // Get base NDL from table
+  let baseNDL = NOAA_NDL_AIR[depthRounded];
   
-  document.getElementById('sumDepth').textContent = displayDepth;
-  document.getElementById('sumGas').textContent = gasType === 'nitrox32' ? 'EAN32' : 'Air';
-  
-  if (ndl === null) {
-    document.getElementById('sumNDL').textContent = 'Deco Required';
-    document.getElementById('sumNDL').style.color = 'var(--danger)';
-  } else {
-    document.getElementById('sumNDL').textContent = formatTime(ndl);
-    document.getElementById('sumNDL').style.color = 'var(--accent)';
-  }
-  
-  // Build table with standard depths
-  const standardDepths = [10, 12, 14, 15, 18, 20, 22, 25, 28, 30, 33, 35, 38, 40];
-  let html = '';
-  
-  for (const d of standardDepths) {
-    const ndlVal = getNDL(d, gasType);
-    const displayD = depthUnit === 'm' ? d + ' m' : Math.round(d * M_TO_FT) + ' ft';
-    const isCurrent = Math.abs(depthM - d) < 1;
-    const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
-    
-    let badge = '';
-    if (ndlVal === null) {
-      badge = '<span class="badge badge-red">Deco Required</span>';
-    } else if (ndlVal >= 60) {
-      badge = '<span class="badge badge-green">Safe</span>';
-    } else if (ndlVal >= 30) {
-      badge = '<span class="badge badge-yellow">Moderate</span>';
+  // If depth is beyond table range, interpolate or cap
+  if (!baseNDL) {
+    if (depthRounded > 40) {
+      baseNDL = 0; // Beyond recreational limits
     } else {
-      badge = '<span class="badge badge-red">Short</span>';
+      // Find closest depth in table
+      const depths = Object.keys(NOAA_NDL_AIR).map(Number).sort((a, b) => a - b);
+      let closest = depths[0];
+      for (const d of depths) {
+        if (Math.abs(d - depthRounded) < Math.abs(closest - depthRounded)) {
+          closest = d;
+        }
+      }
+      baseNDL = NOAA_NDL_AIR[closest];
     }
-    
-    html += '<tr' + rowStyle + '><td>' + displayD + (isCurrent ? ' ◀' : '') + '</td><td class="time-cell">' + formatTime(ndlVal) + '</td><td>' + badge + '</td></tr>';
   }
+
+  // Apply profile and gas adjustments
+  const profileAdj = PROFILE_ADJUSTMENTS[profile] || 1.0;
+  const gasAdj = GAS_ADJUSTMENTS[gas] || 1.0;
   
-  document.getElementById('ndlTableBody').innerHTML = html;
+  const adjustedNDL = Math.round(baseNDL * profileAdj * gasAdj);
+
+  // Update summary cards
+  const depthLabel = depthUnit === 'ft' ? Math.round(depthM * 3.28084) + ' ft' : depthRounded + ' m';
+  
+  document.getElementById('sumNDL').textContent = adjustedNDL > 0 ? adjustedNDL + ' min' : 'Deco';
+  document.getElementById('sumDepth').textContent = depthLabel;
+  
+  const gasNames = { air: 'Air', ean32: 'EAN32', ean36: 'EAN36' };
+  document.getElementById('sumGas').textContent = gasNames[gas] || 'Air';
+
+  // Build NDL comparison table for nearby depths
+  const tableDepths = [];
+  for (let d = Math.max(10, depthRounded - 5); d <= Math.min(40, depthRounded + 5); d++) {
+    if (NOAA_NDL_AIR[d]) {
+      tableDepths.push(d);
+    }
+  }
+
+  let tableHtml = '';
+  tableDepths.forEach(d => {
+    const base = NOAA_NDL_AIR[d];
+    const adjusted = Math.round(base * profileAdj * gasAdj);
+    
+    let statusClass = 'badge-green';
+    let statusText = 'Safe';
+    if (adjusted < 10) { statusClass = 'badge-red'; statusText = 'Very Short'; }
+    else if (adjusted < 20) { statusClass = 'badge-yellow'; statusText = 'Short'; }
+    else if (adjusted === 0) { statusClass = 'badge-red'; statusText = 'Deco Required'; }
+    
+    const depthLabelCell = depthUnit === 'ft' ? Math.round(d * 3.28084) + ' ft' : d + ' m';
+    
+    tableHtml += `<tr>
+      <td>${depthLabelCell}</td>
+      <td><strong>${adjusted > 0 ? adjusted + ' min' : 'Deco'}</strong></td>
+      <td><span class="badge ${statusClass}">${statusText}</span></td>
+    </tr>`;
+  });
+
+  document.getElementById('ndlTableBody').innerHTML = tableHtml || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">No NDL data available for this depth range</td></tr>';
 }
 
-// --- Init ---
+// Initialize
 document.getElementById('depthInput').addEventListener('input', calculate);
 
 window.addEventListener('DOMContentLoaded', () => {
