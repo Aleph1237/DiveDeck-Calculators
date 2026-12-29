@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Air Sharing Calculator</title>
+<title>Air Sharing Calculator — DiveDeck</title>
 <style>
   :root {
     --bg: #f4f7f9;
@@ -14,9 +14,6 @@
     --muted: #5a6a7a;
     --border: #d0dbe4;
     --header-bg: linear-gradient(135deg, #023e8a, #0077b6, #0096c7);
-    --success: #06d6a0;
-    --warn: #fca311;
-    --danger: #ef476f;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,17 +40,8 @@
     position: relative;
   }
 
-  header h1 {
-    font-size: 1.5rem;
-    color: #fff;
-    margin-bottom: 4px;
-    font-weight: 700;
-  }
-
-  header p {
-    color: rgba(255,255,255,0.8);
-    font-size: 0.85rem;
-  }
+  header h1 { font-size: 1.5rem; color: #fff; margin-bottom: 4px; font-weight: 700; }
+  header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
 
   .home-link {
     display: inline-block;
@@ -80,17 +68,8 @@
     }
   }
 
-  .container {
-    width: 100%;
-    max-width: 960px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: 700px) {
-    .container { grid-template-columns: 1fr; }
-  }
+  .container { width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
 
   .panel {
     background: var(--card);
@@ -162,11 +141,7 @@
     transition: all 0.2s;
   }
 
-  .toggle-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
-
+  .toggle-btn.active { background: var(--accent); color: #fff; }
   .toggle-btn:hover:not(.active) { background: #eef4f8; }
 
   .hint {
@@ -197,7 +172,7 @@
 
   .summary-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 14px;
     margin-bottom: 20px;
   }
@@ -210,53 +185,32 @@
     border: 1px solid #e4edf4;
   }
 
-  .summary-card .big {
-    font-size: 1.7rem;
-    font-weight: 800;
-    color: var(--accent);
-    line-height: 1.2;
-  }
-
-  .summary-card .lbl {
-    font-size: 0.68rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 6px;
-    font-weight: 600;
-  }
+  .summary-card .big { font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .summary-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 600; }
 
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-
-  th {
-    text-align: left;
-    padding: 10px 12px;
-    color: var(--accent);
-    border-bottom: 2px solid var(--border);
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    background: #f8fbfd;
-  }
-
+  th { text-align: left; padding: 10px 12px; color: var(--accent); border-bottom: 2px solid var(--border); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fbfd; }
   td { padding: 10px 12px; border-bottom: 1px solid #eef3f7; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #f8fbfd; }
 
-  .time-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-
-  .badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 700;
-  }
-
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
   .badge-green { background: #e6faf4; color: #059669; }
   .badge-yellow { background: #fef7e6; color: #b45309; }
   .badge-red { background: #fde8ec; color: #dc2626; }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f5d98e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: #7a6320;
+    line-height: 1.5;
+  }
+
+  .info-box strong { color: #5c4a10; }
 
   .site-footer {
     margin-top: 28px;
@@ -291,81 +245,65 @@
 
 <header>
   <a class="home-link" href="../index.html">← All Calculators</a>
-  <h1>Air Sharing Calculator</h1>
-  <p>Two divers, one octopus — how long you both last sharing gas at various depths</p>
+  <h1>🆘 Air Sharing Calculator</h1>
+  <p>Two divers, one octopus: how long you both last sharing gas at various depths. Includes emergency scenarios for out-of-air situations.</p>
 </header>
 
+<main>
 <div class="container">
 
   <!-- LEFT PANEL: Tank & Divers -->
-  <div class="panel">
-    <h2>Tank &amp; Divers</h2>
+  <div class="panel" role="region" aria-labelledby="tank-divers-heading">
+    <h2 id="tank-divers-heading">Tank &amp; Divers</h2>
 
-    <label>Tank Size (cubic feet)</label>
-    <select id="tankSelect" onchange="onTankChange()">
+    <label for="tankSelect">Tank Size (cubic feet)</label>
+    <select id="tankSelect" onchange="onTankChange()" aria-label="Tank size in cubic feet">
       <option value="">— Select Standard Tank —</option>
       <option value="50">AL 50 cf (Small / Cobalt)</option>
       <option value="62">AL 62 cf</option>
       <option value="70">AL 70 cf</option>
       <option value="80" selected>AL 80 cf (Standard)</option>
       <option value="95">HP 95 cf (Steel LP)</option>
-      <option value="100">HP 100 cf / AL 100</option>
+      <option value="100">AL 100 cf</option>
       <option value="120">Steel 120 cf</option>
     </select>
-    <input type="number" id="tankManual" placeholder="Or enter custom tank size (cf)" min="1" step="1" oninput="clearTankSelect()">
+    <input type="number" id="customTankSize" placeholder="Or enter custom size (cf)" step="1" oninput="onCustomTankChange()" style="margin-top:-12px;">
 
     <div class="row">
       <div>
-        <label>Tank Pressure</label>
-        <select id="pressureSelect" onchange="onPressureChange()">
-          <option value="">— Select —</option>
-          <option value="3000">3000 PSI / 206 BAR</option>
-          <option value="3176">3176 PSI / 218 BAR</option>
-          <option value="3300">3300 PSI / 227 BAR</option>
-          <option value="3500">3500 PSI / 241 BAR</option>
+        <label for="pressureSelect">Tank Pressure</label>
+        <select id="pressureSelect" onchange="onPressureChange()" aria-label="Tank pressure">
+          <option value="">— Select Pressure —</option>
+          <option value="3000" selected>3000 PSI (207 bar) — Standard fill</option>
+          <option value="3176">3176 PSI (218 bar) — Luxury / HP fill</option>
+          <option value="3500">3500 PSI (241 bar) — Steel LP high-pressure</option>
         </select>
-        <input type="number" id="pressureManual" placeholder="Custom PSI" min="0" step="10" oninput="clearPressureSelect()">
       </div>
       <div>
-        <label>Number of Divers</label>
-        <select id="diverCount">
-          <option value="2" selected>2 Divers (Standard)</option>
-          <option value="3">3 Divers</option>
-          <option value="4">4 Divers</option>
+        <label for="diverCount">Number of Divers</label>
+        <select id="diverCount" aria-label="Number of divers sharing air">
+          <option value="2" selected>2 Divers (standard buddy pair)</option>
+          <option value="3">3 Divers (triplet / group)</option>
         </select>
       </div>
     </div>
 
-    <label>Depth Unit</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')">Meters (m)</button>
-      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')">Feet (ft)</button>
+    <label id="depth-unit-label">Depth Unit</label>
+    <div class="toggle-group" role="group" aria-label="Depth unit selector">
+      <button class="toggle-btn active" id="btnMeters" onclick="setUnit('m')" aria-pressed="true">Meters (m)</button>
+      <button class="toggle-btn" id="btnFeet" onclick="setUnit('ft')" aria-pressed="false">Feet (ft)</button>
     </div>
 
-    <label>Depth</label>
-    <input type="number" id="depthInput" placeholder="Enter depth" min="0" step="1" value="20">
+    <label for="depthInput">Depth</label>
+    <input type="number" id="depthInput" placeholder="Enter depth" min="0" step="1" value="30" aria-label="Dive depth">
   </div>
 
   <!-- RIGHT PANEL: SAC Rates -->
-  <div class="panel">
-    <h2>Air Consumption (SAC Rates)</h2>
+  <div class="panel" role="region" aria-labelledby="sac-rates-heading">
+    <h2 id="sac-rates-heading">Air Consumption (SAC Rates)</h2>
 
-    <label>Diver 1 SAC Rate</label>
-    <select id="sac1Select" onchange="onSacChange(1)">
-      <option value="">— Select Profile —</option>
-      <option value="0.45">Very Relaxed / Small Lungs (0.45 bar/min)</option>
-      <option value="0.50">Relaxed / Beginner Diver (0.50 bar/min)</option>
-      <option value="0.60">Calm Recreational Diver (0.60 bar/min)</option>
-      <option value="0.65">Fit / Average Female Diver (0.65 bar/min)</option>
-      <option value="0.75" selected>Average Male Recreational (0.75 bar/min)</option>
-      <option value="0.90">Larger / Heavier Diver (0.90 bar/min)</option>
-      <option value="1.00">Anxious / Cold / Stressed (1.00 bar/min)</option>
-      <option value="1.25">High Exertion / Current / Work (1.25 bar/min)</option>
-    </select>
-    <input type="number" id="sac1Manual" placeholder="Custom SAC (bar/min)" min="0.01" step="0.01" value="0.75" oninput="clearSacSelect(1)">
-
-    <label>Diver 2 SAC Rate</label>
-    <select id="sac2Select" onchange="onSacChange(2)">
+    <label for="sac1Select">Diver 1 SAC Rate</label>
+    <select id="sac1Select" onchange="onSacChange(1)" aria-label="Diver 1 SAC rate profile">
       <option value="">— Select Profile —</option>
       <option value="0.45">Very Relaxed / Small Lungs (0.45 bar/min)</option>
       <option value="0.50">Relaxed / Beginner Diver (0.50 bar/min)</option>
@@ -373,260 +311,42 @@
       <option value="0.65" selected>Fit / Average Female Diver (0.65 bar/min)</option>
       <option value="0.75">Average Male Recreational (0.75 bar/min)</option>
       <option value="0.90">Larger / Heavier Diver (0.90 bar/min)</option>
-      <option value="1.00">Anxious / Cold / Stressed (1.00 bar/min)</option>
-      <option value="1.25">High Exertion / Current / Work (1.25 bar/min)</option>
+      <option value="1.00">Anxious / Cold Water (1.00 bar/min)</option>
+      <option value="1.25">High Exertion / Current (1.25 bar/min)</option>
     </select>
-    <input type="number" id="sac2Manual" placeholder="Custom SAC (bar/min)" min="0.01" step="0.01" value="0.65" oninput="clearSacSelect(2)">
+
+    <label for="sac2Select">Diver 2 SAC Rate</label>
+    <select id="sac2Select" onchange="onSacChange(2)" aria-label="Diver 2 SAC rate profile">
+      <option value="">— Select Profile —</option>
+      <option value="0.45">Very Relaxed / Small Lungs (0.45 bar/min)</option>
+      <option value="0.50">Relaxed / Beginner Diver (0.50 bar/min)</option>
+      <option value="0.60" selected>Calm Recreational Diver (0.60 bar/min)</option>
+      <option value="0.65">Fit / Average Female Diver (0.65 bar/min)</option>
+      <option value="0.75">Average Male Recreational (0.75 bar/min)</option>
+      <option value="0.90">Larger / Heavier Diver (0.90 bar/min)</option>
+      <option value="1.00">Anxious / Cold Water (1.00 bar/min)</option>
+      <option value="1.25">High Exertion / Current (1.25 bar/min)</option>
+    </select>
 
     <p class="hint">
-      When sharing air, both divers breathe from the same tank at the same depth.<br>
-      Total consumption = Diver 1 SAC + Diver 2 SAC (at ambient pressure)
+      <strong>Air sharing scenario:</strong> This calculator assumes both divers are breathing from a single gas source through an octopus/alternate air source. The combined consumption rate determines how long the shared supply will last.
     </p>
   </div>
 
   <!-- RESULTS -->
-  <div class="results-panel">
-    <h2>Results</h2>
+  <div class="results-panel" role="region" aria-labelledby="results-heading">
+    <h2 id="results-heading">Results</h2>
     <div class="summary-cards">
       <div class="summary-card"><div class="big" id="sumTime">—</div><div class="lbl">Shared Air Time</div></div>
       <div class="summary-card"><div class="big" id="sumGasUsed">—</div><div class="lbl">Total Gas Used (bar)</div></div>
       <div class="summary-card"><div class="big" id="sumCombinedSAC">—</div><div class="lbl">Combined SAC Rate</div></div>
       <div class="summary-card"><div class="big" id="sumPerDiver">—</div><div class="lbl">Time Per Diver (if split)</div></div>
     </div>
+
     <table>
-      <thead><tr><th>Depth</th><th>Ambient (atm)</th><th>Combined Drain Rate</th><th>Shared Air Time</th><th>Status</th></tr></thead>
-      <tbody id="depthTableBody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr></tbody>
+      <thead><tr><th>Depth</th><th>Ambient Press.</th><th>Combined Drain</th><th>Air Time</th><th>Status</th></tr></thead>
+      <tbody id="depthTableBody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter tank size, pressure, and SAC rates above to see results</td></tr></tbody>
     </table>
-  </div>
 
-  <!-- EMERGENCY SCENARIOS -->
-  <div class="results-panel">
-    <h2>Emergency Scenarios</h2>
-    <p style="font-size:0.78rem;color:var(--muted);margin-bottom:16px;">What if one diver runs low? These scenarios show how much time you'd have to ascend safely.</p>
-    <table>
-      <thead><tr><th>Scenario</th><th>Remaining Gas</th><th>Time to Surface (at depth)</th><th>Recommendation</th></tr></thead>
-      <tbody id="emergencyTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr></tbody>
-    </table>
-  </div>
-
-</div>
-
-<footer class="site-footer">
-  <p><strong>Disclaimer:</strong> This calculator provides rough estimates only. Always use your dive computer, follow training agency guidelines, and adhere to local regulations. In a real out-of-air emergency, ascend immediately using established procedures — don't rely on calculations!</p>
-  <p class="footer-extra"><strong>Formula:</strong> Shared Air Time = Usable Gas ÷ [(Diver 1 SAC + Diver 2 SAC) × Ambient Pressure]<br>Ambient Pressure = Depth ÷ 10 + 1<br><strong>Note:</strong> Assumes both divers share one octopus from the same tank at the same depth.</p>
-  <p class="footer-brand"><a href="../index.html">DiveDeck Calculators</a> · Built with 🤿</p>
-</footer>
-
-<script>
-// --- State ---
-let depthUnit = 'm';
-
-const TANK_PRESETS = {
-  '50':  { cf: 50,  psi: 3000 },
-  '62':  { cf: 62,  psi: 3000 },
-  '70':  { cf: 70,  psi: 3000 },
-  '80':  { cf: 80,  psi: 3000 },
-  '95':  { cf: 95,  psi: 3500 },
-  '100': { cf: 100, psi: 3000 },
-  '120': { cf: 120, psi: 3500 },
-};
-
-const PSI_PER_BAR = 14.5038;
-const M_TO_FT = 3.28084;
-const FT_TO_M = 1 / M_TO_FT;
-
-function psiToBar(psi) { return psi / PSI_PER_BAR; }
-function barToPsi(bar) { return bar * PSI_PER_BAR; }
-
-function setUnit(u) {
-  depthUnit = u;
-  document.getElementById('btnMeters').classList.toggle('active', u === 'm');
-  document.getElementById('btnFeet').classList.toggle('active', u === 'ft');
-  const input = document.getElementById('depthInput');
-  const currentVal = parseFloat(input.value);
-  if (!isNaN(currentVal)) {
-    if (u === 'ft') { input.value = Math.round(currentVal * M_TO_FT * 10) / 10; input.step = '5'; }
-    else { input.value = Math.round(currentVal * FT_TO_M * 10) / 10; input.step = '1'; }
-  }
-  calculate();
-}
-
-function onTankChange() {
-  const val = document.getElementById('tankSelect').value;
-  if (val && TANK_PRESETS[val]) {
-    document.getElementById('tankManual').value = '';
-    setPressureFromPsi(TANK_PRESETS[val].psi);
-  }
-  calculate();
-}
-
-function clearTankSelect() {
-  if (document.getElementById('tankManual').value) document.getElementById('tankSelect').value = '';
-  calculate();
-}
-
-function onPressureChange() {
-  if (document.getElementById('pressureSelect').value) document.getElementById('pressureManual').value = '';
-  calculate();
-}
-
-function clearPressureSelect() {
-  if (document.getElementById('pressureManual').value) document.getElementById('pressureSelect').value = '';
-  calculate();
-}
-
-function setPressureFromPsi(psi) {
-  const sel = document.getElementById('pressureSelect');
-  let matched = false;
-  for (let opt of sel.options) {
-    if (opt.value && Math.abs(parseInt(opt.value) - psi) < 5) { sel.value = opt.value; document.getElementById('pressureManual').value = ''; matched = true; break; }
-  }
-  if (!matched) { sel.value = ''; document.getElementById('pressureManual').value = psi; }
-}
-
-function onSacChange(diverNum) {
-  const val = document.getElementById('sac' + diverNum + 'Select').value;
-  if (val) {
-    document.getElementById('sac' + diverNum + 'Manual').value = parseFloat(val).toFixed(2);
-  }
-  calculate();
-}
-
-function clearSacSelect(diverNum) {
-  const bar = parseFloat(document.getElementById('sac' + diverNum + 'Manual').value);
-  if (!isNaN(bar)) {
-    const sel = document.getElementById('sac' + diverNum + 'Select');
-    let matched = false;
-    for (let opt of sel.options) { if (opt.value && Math.abs(parseFloat(opt.value) - bar) < 0.005) { sel.value = opt.value; matched = true; break; } }
-    if (!matched) sel.value = '';
-  }
-  calculate();
-}
-
-// --- Core Getters ---
-function getTankCF() {
-  const manual = parseFloat(document.getElementById('tankManual').value);
-  if (!isNaN(manual) && manual > 0) return manual;
-  const sel = document.getElementById('tankSelect').value;
-  if (sel && TANK_PRESETS[sel]) return TANK_PRESETS[sel].cf;
-  return null;
-}
-
-function getPressurePSI() {
-  const manual = parseFloat(document.getElementById('pressureManual').value);
-  if (!isNaN(manual) && manual > 0) return manual;
-  const sel = document.getElementById('pressureSelect').value;
-  if (sel) return parseFloat(sel);
-  return null;
-}
-
-function getSACBar(diverNum) {
-  const bar = parseFloat(document.getElementById('sac' + diverNum + 'Manual').value);
-  if (!isNaN(bar) && bar > 0) return bar;
-  const sel = document.getElementById('sac' + diverNum + 'Select').value;
-  if (sel) return parseFloat(sel);
-  return null;
-}
-
-function getDepthMeters() {
-  let d = parseFloat(document.getElementById('depthInput').value);
-  if (isNaN(d) || d < 0) return null;
-  if (depthUnit === 'ft') d = d * FT_TO_M;
-  return d;
-}
-
-// --- Core Calculation ---
-function calculate() {
-  const tankCF = getTankCF();
-  const pressurePSI = getPressurePSI();
-  const sac1 = getSACBar(1);
-  const sac2 = getSACBar(2);
-  const depthM = getDepthMeters();
-
-  if (tankCF === null || pressurePSI === null || sac1 === null || sac2 === null || depthM === null) {
-    document.getElementById('sumTime').textContent = '—';
-    document.getElementById('sumGasUsed').textContent = '—';
-    document.getElementById('sumCombinedSAC').textContent = '—';
-    document.getElementById('sumPerDiver').textContent = '—';
-    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr>';
-    document.getElementById('emergencyTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr>';
-    return;
-  }
-
-  const pressureBar = psiToBar(pressurePSI);
-  const ambientAtm = depthM / 10 + 1;
-  const combinedSAC = sac1 + sac2;
-  const drainRate = combinedSAC * ambientAtm;
-  const sharedAirTime = pressureBar / drainRate;
-
-  // Update summary cards
-  document.getElementById('sumTime').textContent = formatTime(sharedAirTime);
-  document.getElementById('sumGasUsed').textContent = pressureBar.toFixed(1) + ' bar';
-  document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/min';
-  document.getElementById('sumPerDiver').textContent = formatTime(sharedAirTime / 2);
-
-  // Build depth comparison table
-  const standardDepths = [10, 15, 20, 25, 30, 35, 40];
-  let html = '';
-  for (const d of standardDepths) {
-    const atm = d / 10 + 1;
-    const drain = combinedSAC * atm;
-    const time = pressureBar / drain;
-    const displayD = depthUnit === 'm' ? d + ' m' : Math.round(d * M_TO_FT) + ' ft';
-    const isCurrent = Math.abs(depthM - d) < 1;
-    const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
-
-    let badge = '';
-    if (time >= 60) badge = '<span class="badge badge-green">Long</span>';
-    else if (time >= 30) badge = '<span class="badge badge-yellow">Moderate</span>';
-    else badge = '<span class="badge badge-red">Short</span>';
-
-    html += '<tr' + rowStyle + '><td>' + displayD + (isCurrent ? ' ◀' : '') + '</td><td>' + atm.toFixed(2) + '</td><td>' + drain.toFixed(2) + ' bar/min</td><td class="time-cell">' + formatTime(time) + '</td><td>' + badge + '</td></tr>';
-  }
-  document.getElementById('depthTableBody').innerHTML = html;
-
-  // Build emergency scenarios table
-  const scenarios = [
-    { name: 'Both divers at 50 bar', gas: 50 },
-    { name: 'One diver exhausted, 100 bar left', gas: 100 },
-    { name: 'Critical — 30 bar remaining', gas: 30 },
-    { name: 'Emergency — 15 bar remaining', gas: 15 }
-  ];
-
-  let emergencyHtml = '';
-  for (const scenario of scenarios) {
-    const timeToSurface = scenario.gas / drainRate;
-    let recommendation = '';
-    if (timeToSurface >= 30) recommendation = '<span class="badge badge-green">Comfortable ascent</span>';
-    else if (timeToSurface >= 15) recommendation = '<span class="badge badge-yellow">Controlled ascent needed</span>';
-    else recommendation = '<span class="badge badge-red">Immediate emergency ascent</span>';
-
-    emergencyHtml += '<tr><td>' + scenario.name + '</td><td>' + scenario.gas + ' bar</td><td class="time-cell">' + formatTime(timeToSurface) + '</td><td>' + recommendation + '</td></tr>';
-  }
-  document.getElementById('emergencyTableBody').innerHTML = emergencyHtml;
-}
-
-function formatTime(minutes) {
-  if (!minutes || minutes <= 0) return '—';
-  if (minutes >= 60) {
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
-  }
-  return Math.round(minutes) + ' min';
-}
-
-// --- Init ---
-document.getElementById('depthInput').addEventListener('input', calculate);
-document.getElementById('tankManual').addEventListener('input', calculate);
-document.getElementById('pressureManual').addEventListener('input', calculate);
-document.getElementById('sac1Manual').addEventListener('input', calculate);
-document.getElementById('sac2Manual').addEventListener('input', calculate);
-
-window.addEventListener('DOMContentLoaded', () => {
-  calculate();
-});
-</script>
-
-</body>
-</html>
+    <div class="info-box">
+      <strong>Air Sharing Best Practices:</strong> In an out-of-air emergency, maintain buoyancy control, signal your buddy, and ascend at a safe rate. The 
