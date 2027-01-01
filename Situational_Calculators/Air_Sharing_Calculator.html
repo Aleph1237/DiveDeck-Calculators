@@ -497,116 +497,197 @@ function onSacChange(diverNum) {
 }
 
 function clearSacSelect(diverNum) {
-  if (document.getElementById('sac' + diverNum + 'Manual').value) document.getElementById('sac' + diverNum + 'Select').value = '';
+  const bar = parseFloat(document.getElementById('sac' + diverNum + 'Manual').value);
+  if (!isNaN(bar)) {
+    const sel = document.getElementById('sac' + diverNum + 'Select');
+    let matched = false;
+    for (let opt of sel.options) { if (opt.value && Math.abs(parseFloat(opt.value) - bar) < 0.005) { sel.value = opt.value; matched = true; break; } }
+    if (!matched) sel.value = '';
+  }
   calculate();
 }
 
-// --- Calculation ---
-function calculate() {
-  const tankCF = parseFloat(document.getElementById('tankManual').value) || 
-                 (document.getElementById('tankSelect').value ? parseFloat(document.getElementById('tankSelect').value) : null);
-  const pressurePSI = parseFloat(document.getElementById('pressureManual').value) || 
-                      (document.getElementById('pressureSelect').value ? parseFloat(document.getElementById('pressureSelect').value) : null);
-  const depthVal = parseFloat(document.getElementById('depthInput').value);
-  const diverCount = parseInt(document.getElementById('diverCount').value);
-  
-  const sac1 = parseFloat(document.getElementById('sac1Manual').value);
-  const sac2 = parseFloat(document.getElementById('sac2Manual').value);
+// --- Core Getters ---
+function getTankCF() {
+  const manual = parseFloat(document.getElementById('tankManual').value);
+  if (!isNaN(manual) && manual > 0) return manual;
+  const sel = document.getElementById('tankSelect').value;
+  if (sel && TANK_PRESETS[sel]) return TANK_PRESETS[sel].cf;
+  return null;
+}
 
-  if (!tankCF || !pressurePSI || isNaN(depthVal) || isNaN(sac1) || isNaN(sac2)) {
-    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter all values above to calculate</td></tr>';
+function getPressurePSI() {
+  const manual = parseFloat(document.getElementById('pressureManual').value);
+  if (!isNaN(manual) && manual > 0) return manual;
+  const sel = document.getElementById('pressureSelect').value;
+  if (sel) return parseFloat(sel);
+  return null;
+}
+
+function getSACBar(diverNum) {
+  const bar = parseFloat(document.getElementById('sac' + diverNum + 'Manual').value);
+  if (!isNaN(bar) && bar > 0) return bar;
+  const sel = document.getElementById('sac' + diverNum + 'Select').value;
+  if (sel) return parseFloat(sel);
+  return null;
+}
+
+function getDiverCount() {
+  return parseInt(document.getElementById('diverCount').value);
+}
+
+function getDepthMeters() {
+  let d = parseFloat(document.getElementById('depthInput').value);
+  if (isNaN(d) || d < 0) return null;
+  if (depthUnit === 'ft') d = d * FT_TO_M;
+  return d;
+}
+
+// --- Main Calculate ---
+function calculate() {
+  const tankCF = getTankCF();
+  const pressurePSI = getPressurePSI();
+  const sac1 = getSACBar(1);
+  const sac2 = getSACBar(2);
+  const depthM = getDepthMeters();
+  const diverCount = getDiverCount();
+  
+  if (!sac1 || !sac2 || depthM === null) {
+    document.getElementById('sumTime').textContent = '—';
+    document.getElementById('sumGasUsed').textContent = '—';
+    document.getElementById('sumCombinedSAC').textContent = '—';
+    document.getElementById('sumPerDiver').textContent = '—';
+    document.getElementById('depthTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter values above to calculate</td></tr>';
+    return;
+  }
+  
+  // Convert tank to bar capacity
+  let startBar = null;
+  if (tankCF && pressurePSI) {
+    // Approximate: 1 cf ≈ 7 liters, 1 bar ≈ 10 liters at surface
+    // So 1 cf ≈ 0.7 bar at surface
+    const tankLiters = tankCF * 28.3168; // cf to liters
+    startBar = (tankLiters * pressurePSI / PSI_PER_BAR) / tankLiters * 10; // Simplified
+    // Better: use standard conversion
+    startBar = psiToBar(pressurePSI);
+  }
+  
+  const ambientAtm = depthM / 10 + 1;
+  const combinedSAC = sac1 + sac2;
+  const drainRate = combinedSAC * ambientAtm;
+  
+  if (startBar) {
+    const airTime = startBar / drainRate;
+    const perDiverTime = airTime * diverCount; // If they took turns breathing separately
+    
+    document.getElementById('sumTime').textContent = formatTime(airTime);
+    document.getElementById('sumGasUsed').textContent = startBar.toFixed(1);
+    document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/m';
+    document.getElementById('sumPerDiver').textContent = formatTime(perDiverTime);
+  } else {
+    document.getElementById('sumTime').textContent = '—';
+    document.getElementById('sumGasUsed').textContent = '—';
+    document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/m';
+    document.getElementById('sumPerDiver').textContent = '—';
+  }
+  
+  // Depth table
+  const depths = generateDepthList(depthM);
+  let html = '';
+  for (const d of depths) {
+    const atm = d / 10 + 1;
+    const displayDepth = depthUnit === 'm' ? d.toFixed(0) + ' m' : Math.round(d * M_TO_FT) + ' ft';
+    const drainRateAtDepth = combinedSAC * atm;
+    
+    if (startBar) {
+      const airTime = startBar / drainRateAtDepth;
+      let badge = '';
+      if (airTime >= 30) badge = '<span class="badge badge-green">Good</span>';
+      else if (airTime >= 15) badge = '<span class="badge badge-yellow">Moderate</span>';
+      else badge = '<span class="badge badge-red">Short</span>';
+      
+      const isCurrent = Math.abs(d - depthM) < 0.5;
+      const rowStyle = isCurrent ? ' style="background:#eef6fb;font-weight:600;"' : '';
+      html += '<tr' + rowStyle + '><td>' + displayDepth + (isCurrent ? ' ◀' : '') + '</td><td>' + atm.toFixed(1) + '</td><td>' + drainRateAtDepth.toFixed(2) + ' bar/m</td><td class="time-cell">' + formatTime(airTime) + '</td><td>' + badge + '</td></tr>';
+    } else {
+      html += '<tr><td>' + displayDepth + '</td><td>' + atm.toFixed(1) + '</td><td>' + drainRateAtDepth.toFixed(2) + ' bar/m</td><td class="time-cell" style="color:var(--muted);">Need tank &amp; pressure</td><td></td></tr>';
+    }
+  }
+  document.getElementById('depthTableBody').innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Enter a depth to see table</td></tr>';
+  
+  calculateEmergency();
+}
+
+function generateDepthList(currentDepth) {
+  const standardDepthsM = [5, 10, 12, 15, 18, 20, 25, 30, 35, 40];
+  if (currentDepth === null) return standardDepthsM;
+  const depths = new Set(standardDepthsM);
+  const rounded = Math.round(currentDepth);
+  depths.add(rounded);
+  return Array.from(depths).sort((a, b) => a - b);
+}
+
+function formatTime(minutes) {
+  if (!minutes || minutes < 1) return '<1 min';
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + ' min';
+}
+
+function calculateEmergency() {
+  const tankCF = getTankCF();
+  const pressurePSI = getPressurePSI();
+  const sac1 = getSACBar(1);
+  const sac2 = getSACBar(2);
+  const depthM = getDepthMeters();
+  
+  if (!tankCF || !pressurePSI || !sac1 || !sac2 || depthM === null) {
     document.getElementById('emergencyTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Enter tank &amp; depth values above</td></tr>';
     return;
   }
-
-  const depthM = depthUnit === 'ft' ? depthVal * FT_TO_M : depthVal;
-  const ambientATM = (depthM / 10) + 1;
   
-  // Convert tank volume to liters
-  const tankLiters = tankCF * 28.3168;
-  const pressureBAR = psiToBar(pressurePSI);
+  const startBar = psiToBar(pressurePSI);
+  const ambientAtm = depthM / 10 + 1;
+  const combinedSAC = sac1 + sac2;
+  const drainRate = combinedSAC * ambientAtm;
   
-  // Total gas available (bar)
-  const totalGasBar = (tankLiters * pressureBAR) / tankLiters; // Simplified: just use pressure
+  let html = '';
   
-  // Combined SAC rate
-  let combinedSAC;
-  if (diverCount === 2) {
-    combinedSAC = sac1 + sac2;
-  } else {
-    // For 3+ divers, assume average of all
-    const avgSac = (sac1 + sac2 * (diverCount - 1)) / diverCount; // Rough estimate
-    combinedSAC = avgSac * diverCount;
-  }
+  // Scenario 1: One diver panics and uses 50% more air
+  const panicSAC = combinedSAC * 1.5;
+  const panicDrain = panicSAC * ambientAtm;
+  const panicTime = startBar / panicDrain;
+  html += '<tr><td>Panic Scenario (50% increased consumption)</td><td class="time-cell">' + startBar.toFixed(0) + ' bar</td><td>' + formatTime(panicTime) + '</td><td><span class="badge badge-yellow">Stay Calm, Control Breathing</span></td></tr>';
   
-  // Drain rate at depth (bar/min)
-  const drainRate = combinedSAC * ambientATM;
+  // Scenario 2: Ascend from current depth to 5m (safe stop depth)
+  const safeDepthM = 5;
+  const safeAtm = safeDepthM / 10 + 1;
+  const safeDrain = combinedSAC * safeAtm;
+  const ascentTime = (depthM - safeDepthM) / 10 * 3; // Assume 3 min per 10m ascent rate
+  const gasForAscent = safeDrain * ascentTime;
+  const remainingAfterAscent = startBar - gasForAscent;
+  html += '<tr><td>Controlled Ascent to 5m</td><td class="time-cell">' + remainingAfterAscent.toFixed(0) + ' bar remaining</td><td>' + formatTime(ascentTime) + '</td><td><span class="badge badge-green">Safe Ascent Rate</span></td></tr>';
   
-  // Shared air time (minutes)
-  const sharedTime = totalGasBar / drainRate;
+  // Scenario 3: Emergency swimming ascent (faster, less safe)
+  const emergencyAscentTime = (depthM - safeDepthM) / 10 * 5; // Faster but riskier
+  const emergencyGas = safeDrain * emergencyAscentTime;
+  const emergencyRemaining = startBar - emergencyGas;
+  html += '<tr><td>Emergency Swimming Ascent</td><td class="time-cell">' + emergencyRemaining.toFixed(0) + ' bar remaining</td><td>' + formatTime(emergencyAscentTime) + '</td><td><span class="badge badge-red">Last Resort Only</span></td></tr>';
   
-  // Time per diver if they split the gas
-  const perDiverTime = sharedTime / diverCount;
-
-  // Update summary cards
-  document.getElementById('sumTime').textContent = Math.round(sharedTime) + ' min';
-  document.getElementById('sumGasUsed').textContent = totalGasBar.toFixed(1);
-  document.getElementById('sumCombinedSAC').textContent = combinedSAC.toFixed(2) + ' bar/min';
-  document.getElementById('sumPerDiver').textContent = Math.round(perDiverTime) + ' min';
-
-  // Build depth table
-  const depths = [10, 15, 20, 25, 30, 35, 40];
-  let tableHTML = '';
+  // Scenario 4: Share equally until both reach reserve
+  const reserveBar = startBar * 0.25; // 25% reserve rule
+  const usableForSharing = startBar - reserveBar;
+  const sharingTime = usableForSharing / drainRate;
+  html += '<tr><td>Share Until 25% Reserve</td><td class="time-cell">' + reserveBar.toFixed(0) + ' bar reserve</td><td>' + formatTime(sharingTime) + '</td><td><span class="badge badge-yellow">Turn Around Point</span></td></tr>';
   
-  depths.forEach(d => {
-    const atm = (d / 10) + 1;
-    const rate = combinedSAC * atm;
-    const time = totalGasBar / rate;
-    
-    let badge = 'badge-green';
-    if (time < 20) badge = 'badge-red';
-    else if (time < 40) badge = 'badge-yellow';
-    
-    const statusText = time < 20 ? 'Short' : time < 40 ? 'Moderate' : 'Good';
-    
-    tableHTML += `<tr>
-      <td>${d}m</td>
-      <td>${atm.toFixed(1)}</td>
-      <td>${rate.toFixed(2)} bar/min</td>
-      <td class="time-cell">${Math.round(time)} min</td>
-      <td><span class="badge ${badge}">${statusText}</span></td>
-    </tr>`;
-  });
-  
-  document.getElementById('depthTableBody').innerHTML = tableHTML;
-
-  // Emergency scenarios
-  const emergencyScenarios = [
-    { name: 'Diver 1 out at 50 bar', gas: 50 },
-    { name: 'Diver 2 out at 50 bar', gas: 50 },
-    { name: 'Both at 30 bar remaining', gas: 30 }
-  ];
-  
-  let emergencyHTML = '';
-  
-  emergencyScenarios.forEach(scenario => {
-    const timeToSurface = scenario.gas / (combinedSAC * ambientATM);
-    let recommendation = 'Ascend immediately';
-    if (timeToSurface > 10) recommendation = 'Controlled ascent OK';
-    
-    emergencyHTML += `<tr>
-      <td>${scenario.name}</td>
-      <td>${scenario.gas} bar</td>
-      <td class="time-cell">${Math.round(timeToSurface)} min</td>
-      <td>${recommendation}</td>
-    </tr>`;
-  });
-  
-  document.getElementById('emergencyTableBody').innerHTML = emergencyHTML;
+  document.getElementById('emergencyTableBody').innerHTML = html;
 }
 
 // --- Init ---
-window.addEventListener('load', () => {
+document.getElementById('depthInput').addEventListener('input', calculate);
+
+window.addEventListener('DOMContentLoaded', () => {
   onSacChange(1);
   onSacChange(2);
   calculate();
