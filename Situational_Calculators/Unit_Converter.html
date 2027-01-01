@@ -242,27 +242,28 @@
   <p>Tank size, pressure, and volume conversions — metric ↔ imperial</p>
 </header>
 
+<main>
 <div class="container">
 
   <!-- PRESSURE CONVERTER -->
-  <div class="converter-card">
-    <h2><span class="icon">⏲️</span> Pressure Converter</h2>
+  <div class="converter-card" role="region" aria-labelledby="pressure-heading">
+    <h2 id="pressure-heading"><span class="icon">⏲️</span> Pressure Converter</h2>
     <div class="convert-row">
       <div class="input-group">
-        <label>Value</label>
-        <input type="number" id="pressureInput" placeholder="Enter value" step="any" oninput="convertPressure()">
-        <select id="pressureFromUnit" onchange="convertPressure()" style="margin-top:8px;">
+        <label for="pressureInput">Value</label>
+        <input type="number" id="pressureInput" placeholder="Enter value" step="any" oninput="convertPressure()" aria-label="Pressure value to convert">
+        <select id="pressureFromUnit" onchange="convertPressure()" style="margin-top:8px;" aria-label="Convert from unit">
           <option value="psi" selected>PSI (pounds per square inch)</option>
           <option value="bar">Bar</option>
           <option value="atm">Atmospheres (atm)</option>
           <option value="kpa">Kilopascals (kPa)</option>
         </select>
       </div>
-      <button class="swap-btn" onclick="swapUnits('pressure')" title="Swap units">⇄</button>
+      <button class="swap-btn" onclick="swapUnits('pressure')" title="Swap units" aria-label="Swap pressure units">⇄</button>
       <div class="input-group">
-        <label>Result</label>
-        <input type="text" id="pressureResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);">
-        <select id="pressureToUnit" onchange="convertPressure()" style="margin-top:8px;">
+        <label for="pressureResult">Result</label>
+        <input type="text" id="pressureResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);" aria-label="Converted pressure result" aria-live="polite">
+        <select id="pressureToUnit" onchange="convertPressure()" style="margin-top:8px;" aria-label="Convert to unit">
           <option value="psi">PSI</option>
           <option value="bar" selected>Bar</option>
           <option value="atm">Atmospheres (atm)</option>
@@ -289,23 +290,23 @@
   </div>
 
   <!-- TANK SIZE CONVERTER -->
-  <div class="converter-card">
-    <h2><span class="icon">🛢️</span> Tank Size Converter</h2>
+  <div class="converter-card" role="region" aria-labelledby="tank-heading">
+    <h2 id="tank-heading"><span class="icon">🛢️</span> Tank Size Converter</h2>
     <div class="convert-row">
       <div class="input-group">
-        <label>Value</label>
-        <input type="number" id="tankInput" placeholder="Enter value" step="any" oninput="convertTank()">
-        <select id="tankFromUnit" onchange="convertTank()" style="margin-top:8px;">
+        <label for="tankInput">Value</label>
+        <input type="number" id="tankInput" placeholder="Enter value" step="any" oninput="convertTank()" aria-label="Tank size value to convert">
+        <select id="tankFromUnit" onchange="convertTank()" style="margin-top:8px;" aria-label="Convert from unit">
           <option value="cf" selected>Cubic Feet (cf)</option>
           <option value="liters">Liters (L)</option>
           <option value="cubicmeters">Cubic Meters (m³)</option>
         </select>
       </div>
-      <button class="swap-btn" onclick="swapUnits('tank')" title="Swap units">⇄</button>
+      <button class="swap-btn" onclick="swapUnits('tank')" title="Swap units" aria-label="Swap tank size units">⇄</button>
       <div class="input-group">
-        <label>Result</label>
-        <input type="text" id="tankResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);">
-        <select id="tankToUnit" onchange="convertTank()" style="margin-top:8px;">
+        <label for="tankResult">Result</label>
+        <input type="text" id="tankResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);" aria-label="Converted tank size result" aria-live="polite">
+        <select id="tankToUnit" onchange="convertTank()" style="margin-top:8px;" aria-label="Convert to unit">
           <option value="cf">Cubic Feet (cf)</option>
           <option value="liters" selected>Liters (L)</option>
           <option value="cubicmeters">Cubic Meters (m³)</option>
@@ -337,24 +338,24 @@
   </div>
 
   <!-- DEPTH CONVERTER -->
-  <div class="converter-card">
-    <h2><span class="icon">🌊</span> Depth Converter</h2>
+  <div class="converter-card" role="region" aria-labelledby="depth-heading">
+    <h2 id="depth-heading"><span class="icon">🌊</span> Depth Converter</h2>
     <div class="convert-row">
       <div class="input-group">
-        <label>Value</label>
-        <input type="number" id="depthInput" placeholder="Enter depth" step="any" oninput="convertDepth()">
-        <select id="depthFromUnit" onchange="convertDepth()" style="margin-top:8px;">
+        <label for="depthInput">Value</label>
+        <input type="number" id="depthInput" placeholder="Enter depth" step="any" oninput="convertDepth()" aria-label="Depth value to convert">
+        <select id="depthFromUnit" onchange="convertDepth()" style="margin-top:8px;" aria-label="Convert from unit">
           <option value="m" selected>Meters (m)</option>
           <option value="ft">Feet (ft)</option>
           <option value="fsw">Feet of Sea Water (fsw)</option>
           <option value="msw">Meters of Sea Water (msw)</option>
         </select>
       </div>
-      <button class="swap-btn" onclick="swapUnits('depth')" title="Swap units">⇄</button>
+      <button class="swap-btn" onclick="swapUnits('depth')" title="Swap units" aria-label="Swap depth units">⇄</button>
       <div class="input-group">
-        <label>Result</label>
-        <input type="text" id="depthResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);">
-        <select id="depthToUnit" onchange="convertDepth()" style="margin-top:8px;">
+        <label for="depthResult">Result</label>
+        <input type="text" id="depthResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);" aria-label="Converted depth result" aria-live="polite">
+        <select id="depthToUnit" onchange="convertDepth()" style="margin-top:8px;" aria-label="Convert to unit">
           <option value="m">Meters (m)</option>
           <option value="ft" selected>Feet (ft)</option>
           <option value="fsw">Feet of Sea Water (fsw)</option>
@@ -383,24 +384,24 @@
   </div>
 
   <!-- SAC RATE CONVERTER -->
-  <div class="converter-card">
-    <h2><span class="icon">💨</span> SAC Rate Converter</h2>
+  <div class="converter-card" role="region" aria-labelledby="sac-heading">
+    <h2 id="sac-heading"><span class="icon">💨</span> SAC Rate Converter</h2>
     <div class="convert-row">
       <div class="input-group">
-        <label>Value</label>
-        <input type="number" id="sacInput" placeholder="Enter SAC rate" step="any" oninput="convertSac()">
-        <select id="sacFromUnit" onchange="convertSac()" style="margin-top:8px;">
+        <label for="sacInput">Value</label>
+        <input type="number" id="sacInput" placeholder="Enter SAC rate" step="any" oninput="convertSac()" aria-label="SAC rate value to convert">
+        <select id="sacFromUnit" onchange="convertSac()" style="margin-top:8px;" aria-label="Convert from unit">
           <option value="barmin" selected>Bar per minute (bar/min)</option>
           <option value="psimin">PSI per minute (PSI/min)</option>
           <option value="lpm">Liters per minute (L/min)</option>
           <option value="cfm">Cubic feet per minute (cfm)</option>
         </select>
       </div>
-      <button class="swap-btn" onclick="swapUnits('sac')" title="Swap units">⇄</button>
+      <button class="swap-btn" onclick="swapUnits('sac')" title="Swap units" aria-label="Swap SAC rate units">⇄</button>
       <div class="input-group">
-        <label>Result</label>
-        <input type="text" id="sacResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);">
-        <select id="sacToUnit" onchange="convertSac()" style="margin-top:8px;">
+        <label for="sacResult">Result</label>
+        <input type="text" id="sacResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);" aria-label="Converted SAC rate result" aria-live="polite">
+        <select id="sacToUnit" onchange="convertSac()" style="margin-top:8px;" aria-label="Convert to unit">
           <option value="barmin">Bar per minute (bar/min)</option>
           <option value="psimin" selected>PSI per minute (PSI/min)</option>
           <option value="lpm">Liters per minute (L/min)</option>
@@ -429,23 +430,23 @@
   </div>
 
   <!-- VOLUME FLOW RATE CONVERTER -->
-  <div class="converter-card">
-    <h2><span class="icon">📊</span> Volume Flow Rate Converter</h2>
+  <div class="converter-card" role="region" aria-labelledby="flow-heading">
+    <h2 id="flow-heading"><span class="icon">📊</span> Volume Flow Rate Converter</h2>
     <div class="convert-row">
       <div class="input-group">
-        <label>Value</label>
-        <input type="number" id="flowInput" placeholder="Enter flow rate" step="any" oninput="convertFlow()">
-        <select id="flowFromUnit" onchange="convertFlow()" style="margin-top:8px;">
+        <label for="flowInput">Value</label>
+        <input type="number" id="flowInput" placeholder="Enter flow rate" step="any" oninput="convertFlow()" aria-label="Flow rate value to convert">
+        <select id="flowFromUnit" onchange="convertFlow()" style="margin-top:8px;" aria-label="Convert from unit">
           <option value="lpm" selected>Liters per minute (L/min)</option>
           <option value="cfm">Cubic feet per minute (cfm)</option>
           <option value="gpm">Gallons per minute (GPM)</option>
         </select>
       </div>
-      <button class="swap-btn" onclick="swapUnits('flow')" title="Swap units">⇄</button>
+      <button class="swap-btn" onclick="swapUnits('flow')" title="Swap units" aria-label="Swap flow rate units">⇄</button>
       <div class="input-group">
-        <label>Result</label>
-        <input type="text" id="flowResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);">
-        <select id="flowToUnit" onchange="convertFlow()" style="margin-top:8px;">
+        <label for="flowResult">Result</label>
+        <input type="text" id="flowResult" readonly style="background:#f0f5f8;font-weight:700;color:var(--accent);" aria-label="Converted flow rate result" aria-live="polite">
+        <select id="flowToUnit" onchange="convertFlow()" style="margin-top:8px;" aria-label="Convert to unit">
           <option value="lpm">Liters per minute (L/min)</option>
           <option value="cfm" selected>Cubic feet per minute (cfm)</option>
           <option value="gpm">Gallons per minute (GPM)</option>
@@ -459,6 +460,7 @@
   </div>
 
 </div>
+</main>
 
 <footer class="site-footer">
   <p><strong>Disclaimer:</strong> These converters use standard scientific conversion factors. For diving calculations, always verify with your dive computer and local regulations.</p>
