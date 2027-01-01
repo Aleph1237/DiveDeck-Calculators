@@ -249,36 +249,37 @@
   <p>How much lead you need based on wetsuit thickness, water type, and tank configuration</p>
 </header>
 
+<main>
 <div class="container">
 
   <!-- LEFT PANEL: Diver Info -->
-  <div class="panel">
-    <h2>Diver &amp; Environment</h2>
+  <div class="panel" role="region" aria-labelledby="diver-env-heading">
+    <h2 id="diver-env-heading">Diver &amp; Environment</h2>
 
-    <label>Water Type</label>
+    <label for="waterType">Water Type</label>
     <select id="waterType" onchange="calculate()">
       <option value="fresh">Fresh Water (lakes, rivers)</option>
       <option value="salt" selected>Salt Water (ocean, sea)</option>
       <option value="alt">Altitude Water (mountain lakes)</option>
     </select>
 
-    <label>Water Temperature</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnCelsius" onclick="setTempUnit('C')">°C</button>
-      <button class="toggle-btn" id="btnFahrenheit" onclick="setTempUnit('F')">°F</button>
+    <label for="tempInput">Water Temperature</label>
+    <div class="toggle-group" role="group" aria-label="Temperature unit selector">
+      <button class="toggle-btn active" id="btnCelsius" onclick="setTempUnit('C')" aria-pressed="true">°C</button>
+      <button class="toggle-btn" id="btnFahrenheit" onclick="setTempUnit('F')" aria-pressed="false">°F</button>
     </div>
 
     <input type="number" id="tempInput" placeholder="Water temperature" step="1" value="20">
 
-    <label>Your Body Weight</label>
-    <div class="toggle-group">
-      <button class="toggle-btn active" id="btnLbs" onclick="setWeightUnit('lb')">lbs</button>
-      <button class="toggle-btn" id="btnKg" onclick="setWeightUnit('kg')">kg</button>
+    <label for="bodyWeightInput">Your Body Weight</label>
+    <div class="toggle-group" role="group" aria-label="Weight unit selector">
+      <button class="toggle-btn active" id="btnLbs" onclick="setWeightUnit('lb')" aria-pressed="true">lbs</button>
+      <button class="toggle-btn" id="btnKg" onclick="setWeightUnit('kg')" aria-pressed="false">kg</button>
     </div>
 
     <input type="number" id="bodyWeightInput" placeholder="Body weight" step="1" value="170">
 
-    <label>Diver Body Composition</label>
+    <label for="bodyType">Diver Body Composition</label>
     <select id="bodyType" onchange="calculate()">
       <option value="low">Low body fat (lean/muscular)</option>
       <option value="medium" selected>Medium body fat (average)</option>
@@ -289,7 +290,7 @@
       Your body mass sets the baseline: lead needed scales roughly 3.5–5.5% of body weight depending on composition. Muscle is denser than water (lean divers need more lead); body fat is less dense (higher-fat divers need less).
     </p>
 
-    <label>Dive Experience</label>
+    <label for="experience">Dive Experience</label>
     <select id="experience" onchange="calculate()">
       <option value="beginner">Beginner (open water / first ~10 dives)</option>
       <option value="intermediate" selected>Intermediate (certified, some experience)</option>
@@ -302,10 +303,10 @@
   </div>
 
   <!-- RIGHT PANEL: Gear -->
-  <div class="panel">
-    <h2>Gear Configuration</h2>
+  <div class="panel" role="region" aria-labelledby="gear-config-heading">
+    <h2 id="gear-config-heading">Gear Configuration</h2>
 
-    <label>Exposure Suit Type</label>
+    <label for="suitType">Exposure Suit Type</label>
     <select id="suitType" onchange="setSuitType()">
       <option value="wetsuit" selected>Wetsuit</option>
       <option value="semidry">Semi-dry suit</option>
@@ -313,7 +314,7 @@
     </select>
 
     <div id="wetsuitGroup">
-      <label>Wetsuit Thickness</label>
+      <label for="wetsuit">Wetsuit Thickness</label>
       <select id="wetsuit" onchange="calculate()">
         <option value="0">No wetsuit (swimsuit/rash guard only)</option>
         <option value="1">1mm wetsuit (shorty or tropical)</option>
@@ -325,7 +326,7 @@
     </div>
 
     <div id="undergarmentGroup" style="display:none;">
-      <label>Undergarment Thickness</label>
+      <label for="undergarment">Undergarment Thickness</label>
       <select id="undergarment" onchange="calculate()">
         <option value="none">None / swimsuit (tropical dry suit)</option>
         <option value="light" selected>Light (short-sleeve top &amp; bottoms)</option>
@@ -339,7 +340,7 @@
 
     <div class="row">
       <div>
-        <label>Tank Type</label>
+        <label for="tankType">Tank Type</label>
         <select id="tankType" onchange="calculate()">
           <option value="al80" selected>AL 80 (aluminum)</option>
           <option value="al50">AL 50 (small/cobalt)</option>
@@ -350,7 +351,7 @@
         </select>
       </div>
       <div>
-        <label>Tank Fill Level</label>
+        <label for="tankFill">Tank Fill Level</label>
         <select id="tankFill" onchange="calculate()">
           <option value="full" selected>Full (3000 PSI / 207 bar)</option>
           <option value="threequarter">¾ Full (2250 PSI / 155 bar)</option>
@@ -360,7 +361,7 @@
       </div>
     </div>
 
-    <label>BCD Type</label>
+    <label for="bcdType">BCD Type</label>
     <select id="bcdType" onchange="calculate()">
       <option value="jacket" selected>Jacket-style BCD (foam back, large bladder)</option>
       <option value="integrated">Integrated BCD (low-profile)</option>
@@ -371,7 +372,7 @@
       Your BCD's inherent lift matters at the weighting check. Jacket-style BCDs carry more foam and bladder lift (slightly less lead needed); wings add the least, so ballast sits mostly on your belt or trim pockets.
     </p>
 
-    <label>Additional Gear</label>
+    <label for="extraGear">Additional Gear</label>
     <select id="extraGear" onchange="calculate()">
       <option value="none" selected>Standard (BCD, regs, boots, mask)</option>
       <option value="heavy">Heavy gear (steel tanks, double tanks, side-mount)</option>
@@ -384,9 +385,9 @@
   </div>
 
   <!-- RESULTS -->
-  <div class="results-panel">
-    <h2>Recommended Weight</h2>
-    <div class="summary-cards">
+  <div class="results-panel" role="region" aria-labelledby="weight-results-heading">
+    <h2 id="weight-results-heading">Recommended Weight</h2>
+    <div class="summary-cards" aria-live="polite">
       <div class="summary-card"><div class="big" id="sumWeightLbs">—</div><div class="lbl">Total Lead (lbs)</div></div>
       <div class="summary-card"><div class="big" id="sumWeightKg">—</div><div class="lbl">Total Lead (kg)</div></div>
       <div class="summary-card"><div class="big" id="sumBuoyancy">—</div><div class="lbl">Estimated Buoyancy</div></div>
@@ -404,6 +405,7 @@
   </div>
 
 </div>
+</main>
 
 <footer class="site-footer">
   <p><strong>Disclaimer:</strong> This calculator provides general estimates only. Individual needs vary based on muscle mass, bone density, body fat percentage, and personal preference. Always perform a proper buoyancy check with your actual gear before diving.</p>
@@ -501,6 +503,8 @@ function setTempUnit(unit) {
   tempUnit = unit;
   document.getElementById('btnCelsius').classList.toggle('active', unit === 'C');
   document.getElementById('btnFahrenheit').classList.toggle('active', unit === 'F');
+  document.getElementById('btnCelsius').setAttribute('aria-pressed', unit === 'C' ? 'true' : 'false');
+  document.getElementById('btnFahrenheit').setAttribute('aria-pressed', unit === 'F' ? 'true' : 'false');
   
   const input = document.getElementById('tempInput');
   const currentVal = parseFloat(input.value);
@@ -518,6 +522,8 @@ function setWeightUnit(unit) {
   weightUnit = unit;
   document.getElementById('btnLbs').classList.toggle('active', unit === 'lb');
   document.getElementById('btnKg').classList.toggle('active', unit === 'kg');
+  document.getElementById('btnLbs').setAttribute('aria-pressed', unit === 'lb' ? 'true' : 'false');
+  document.getElementById('btnKg').setAttribute('aria-pressed', unit === 'kg' ? 'true' : 'false');
   
   const input = document.getElementById('bodyWeightInput');
   const currentVal = parseFloat(input.value);
